@@ -109,7 +109,7 @@ def test_play_reads_selection_when_active(monkeypatch, tmp_path):
     assert acts.selection.enabled is False and acts.selection_active() is False
 
 
-def test_bar_not_dimmed_when_selection(monkeypatch, tmp_path):
+def test_bar_hidden_unless_claude_selection_or_reading(monkeypatch, tmp_path):
     monkeypatch.setenv("APPDATA", str(tmp_path))
     from PySide6.QtWidgets import QApplication
 
@@ -132,13 +132,39 @@ def test_bar_not_dimmed_when_selection(monkeypatch, tmp_path):
     acts.selection = FakeWatcher()
     bar = MiniBar(acts)
     bar._poll.stop()
-    bar._focus.update = lambda: False  # Claude Desktop pas au premier plan
-    bar.refresh_state()
-    assert bar._dimmed is True
+    acts.minibar = bar
+    focus = {"claude": False}
+    bar._focus.update = lambda: focus["claude"]
+    reading = {"on": False}
+    acts.is_active = lambda: reading["on"]
+    bar.ensure_on_top()
+    # Autre appli devant, rien de selectionne : masquee, mais toujours "activee" (Options)
+    assert not bar.isVisible() and acts.bar_visible() is True
+    # Texte selectionne ailleurs : visible, Play lit la selection
     acts.selection.has_selection = True
     bar.refresh_state()
-    assert bar._dimmed is False
+    assert bar.isVisible()
     assert bar.btn_play.toolTip() == "Lire le texte sélectionné"
+    acts.selection.has_selection = False
+    bar.refresh_state()
+    assert not bar.isVisible()
+    # Lecture en cours : reste visible (Pause / Stop accessibles)
+    reading["on"] = True
+    bar.refresh_state()
+    assert bar.isVisible()
+    reading["on"] = False
+    # Claude Desktop au premier plan : visible
+    focus["claude"] = True
+    bar.refresh_state()
+    assert bar.isVisible()
+    # Option decochee : toujours visible
+    focus["claude"] = False
+    acts.set_dim_unfocused(False)
+    bar.refresh_state()
+    assert bar.isVisible()
+    # Barre desactivee : masquee
+    acts.set_bar_visible(False)
+    assert not bar.isVisible() and acts.bar_visible() is False
     bar.close()
 
 

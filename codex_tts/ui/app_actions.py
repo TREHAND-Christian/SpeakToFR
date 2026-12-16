@@ -331,7 +331,7 @@ class AppActions:
             log.exception("Ouverture de la fenetre texte impossible")
 
     def dim_unfocused(self) -> bool:
-        """Griser la barre quand Claude Desktop n'est pas au premier plan."""
+        """Masquer la barre quand Claude Desktop n'est pas au premier plan (pref historique "dim")."""
         if self._dim_unfocused is None:
             self._dim_unfocused = pref_bool("bar_dim_unfocused", True)
         return self._dim_unfocused
@@ -342,18 +342,16 @@ class AppActions:
         BUS.settings_changed.emit()
 
     def bar_visible(self) -> bool:
+        """Barre activee (elle peut etre masquee pour l'instant, hors Claude Desktop)."""
         try:
-            return bool(self.minibar is not None and self.minibar.isVisible())
+            return bool(self.minibar is not None and self.minibar.is_enabled())
         except RuntimeError:
             return False
 
     def set_bar_visible(self, visible: bool) -> None:
         if self.minibar is None:
             return
-        if visible:
-            self.minibar.ensure_on_top()
-        else:
-            self.minibar.hide()
+        self.minibar.set_enabled(bool(visible))
         BUS.settings_changed.emit()
 
     def open_options(self) -> None:

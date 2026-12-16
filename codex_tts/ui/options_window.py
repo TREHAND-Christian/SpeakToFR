@@ -225,8 +225,11 @@ class OptionsWindow(QWidget):
         ui = _Group("Interface")
         self.chk_bar = QCheckBox("Afficher la barre flottante")
         self.chk_bar_start = QCheckBox("Afficher la barre flottante au démarrage")
-        self.chk_bar_dim = QCheckBox("Griser la barre quand Claude Desktop n'a pas le focus")
-        self.chk_bar_dim.setToolTip("Normale seulement quand Claude Desktop est au premier plan, grisée ailleurs")
+        self.chk_bar_dim = QCheckBox("Masquer la barre quand Claude Desktop n'a pas le focus")
+        self.chk_bar_dim.setToolTip(
+            "Visible dans Claude Desktop, quand du texte est sélectionné dans une autre appli,\n"
+            "ou pendant une lecture. Masquée ailleurs."
+        )
         self.chk_selection = QCheckBox("Ailleurs, activer la barre si du texte est sélectionné")
         self.chk_selection.setToolTip("Hors de Claude Desktop : Play lit la sélection, comme Ctrl+Alt+Entrée")
         self.chk_autostart = QCheckBox("Lancer SpeakToFR au démarrage de Windows")

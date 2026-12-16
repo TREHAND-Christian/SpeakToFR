@@ -1,4 +1,4 @@
-"""Application au premier plan : sert a griser la barre flottante quand on n'est pas dans Claude Desktop."""
+"""Application au premier plan : sert a masquer la barre flottante quand on n'est pas dans Claude Desktop."""
 import ctypes
 import os
 from ctypes import wintypes
@@ -48,9 +48,9 @@ class FocusTracker:
     """Dit si la barre doit etre active d'apres l'appli au premier plan.
 
     - une appli de `active_exes` au premier plan (Claude Desktop) -> active ;
-    - toute autre appli -> grisee ;
+    - toute autre appli -> inactive (barre masquee) ;
     - nos propres fenetres (barre, options, fenetre texte) ou aucune fenetre -> etat garde,
-      pour que cliquer sur la barre ne la grise pas.
+      pour que cliquer sur la barre ne la masque pas.
     """
 
     def __init__(self, active_exes=CLAUDE_DESKTOP_EXES, initial: bool = True):

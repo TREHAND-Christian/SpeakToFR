@@ -33,9 +33,8 @@ Un texte dans une autre langue est d'abord traduit en français. Ensuite, il est
 |---|---|
 | Service actif | ![Active](docs/barre.png) |
 | Service en pause (ici avec le son coupé) | ![En pause](docs/barre-pause-service.png) |
-| Claude Desktop n'est pas au premier plan, et rien n'est sélectionné | ![Grisée](docs/barre-grisee.png) |
 
-La barre est normale quand Claude Desktop est au premier plan, ou quand du texte est sélectionné dans une autre appli. Dans ce dernier cas, Play lit la sélection. La barre ne prend jamais le focus, donc l'appli garde sa sélection quand tu cliques sur Play. Sinon, la barre est grisée, mais elle reste cliquable et reprend ses couleurs au survol. Dans VS Code, c'est la barre de CodexAudio qui prend le relais. Pour déplacer la barre, il suffit de la glisser, boutons compris. Sa position est mémorisée.
+La barre s'affiche quand Claude Desktop est au premier plan, quand du texte est sélectionné dans une autre appli, ou pendant une lecture (pour garder Pause et Stop sous la main). Quand du texte est sélectionné ailleurs, Play lit la sélection. La barre ne prend jamais le focus, donc l'appli garde sa sélection quand tu cliques sur Play. Le reste du temps, la barre est masquée (option « Masquer la barre quand Claude Desktop n'a pas le focus »). Dans VS Code, c'est la barre de CodexAudio qui prend le relais. Pour déplacer la barre, il suffit de la glisser, boutons compris. Sa position est mémorisée.
 
 ## Options
 
@@ -44,7 +43,7 @@ La barre est normale quand Claude Desktop est au premier plan, ou quand du texte
 La fenêtre s'ouvre avec la roue de la barre ou par un clic sur l'icône **S2FR** de la zone de notification.
 
 - **Principal** : mettre le service en pause (coupe le raccourci et la surveillance de Claude Desktop), muet, lecture automatique des réponses de Claude Desktop, lecture des réponses intermédiaires, voix, vitesse (50 à 200 %), volume (0 à 100 %), *Tester la voix*.
-- **Interface** : afficher la barre, l'afficher au démarrage, la griser hors de Claude Desktop, l'activer ailleurs si du texte est sélectionné, lancer SpeakToFR au démarrage de Windows.
+- **Interface** : afficher la barre, l'afficher au démarrage, la masquer hors de Claude Desktop, l'activer ailleurs si du texte est sélectionné, lancer SpeakToFR au démarrage de Windows.
 - **Fenêtre texte** : l'afficher, rendu fidèle à la page ou simplifié, ne pas retraduire un texte déjà en français, toujours traduire, enregistrer les fichiers HTML de debug.
 
 Le menu de l'icône **S2FR**, à côté de l'horloge, reprend l'essentiel de ces réglages : service actif, lecture auto de Claude Desktop, barre flottante, démarrage avec Windows, Options, Aide et Quitter.
@@ -102,7 +101,7 @@ Principales clés de `prefs.json` :
 | `volume`, `muted` | Volume (0 à 100) et muet |
 | `claude_auto_read`, `claude_read_partial` | Lecture automatique des réponses de Claude Desktop, et de ses réponses intermédiaires |
 | `show_text` | Fenêtre texte affichée |
-| `bar_x`, `bar_y`, `bar_start`, `bar_dim_unfocused`, `bar_selection_mode` | Position de la barre, affichage au démarrage, grisage hors de Claude Desktop, activation sur sélection |
+| `bar_x`, `bar_y`, `bar_start`, `bar_dim_unfocused`, `bar_selection_mode` | Position de la barre, affichage au démarrage, masquage hors de Claude Desktop, activation sur sélection |
 | `x`, `y` | Position de la fenêtre texte |
 | `text_render_faithful` | Rendu fidèle de la fenêtre texte (Chromium) ; `false` = rendu simplifié |
 | `auto_detect_french`, `force_translate`, `debug_html` | Traduction et debug |

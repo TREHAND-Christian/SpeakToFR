@@ -139,7 +139,7 @@ def main():
             pass
         try:
             if minibar is not None:
-                minibar.hide()
+                minibar.set_enabled(False)
         except Exception:
             pass
         try:

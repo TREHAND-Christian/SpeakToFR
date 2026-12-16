@@ -42,8 +42,9 @@ class MiniBar(QWidget):
         self._text_on = False
         self._active = False  # quelque chose a arreter (lecture, traduction, pause)
         self._selection = False  # texte selectionne hors Claude Desktop : Play le lit
-        self._dimmed = False  # gris : Claude Desktop n'a pas le focus
-        self._hover = False
+        self._enabled = False  # barre demandee (Options, menu de l'icone)
+        # Masquee : Claude Desktop pas au premier plan, rien de selectionne ailleurs, pas de lecture
+        self._auto_hidden = False
         self._focus = FocusTracker()
         self._drag_active = False
         self._drag_offset = None
@@ -130,35 +131,57 @@ class MiniBar(QWidget):
         self._set_no_activate()
 
     def ensure_on_top(self) -> None:
+        """Barre demandee : affichee au premier plan (sauf si elle doit etre masquee)."""
+        self._enabled = True
+        self.refresh_state()
+        self._apply_visibility(raise_=True)
+
+    def set_enabled(self, enabled: bool) -> None:
+        """Barre demandee ou non (Options / menu de l'icone)."""
+        if enabled:
+            self.ensure_on_top()
+        else:
+            self._enabled = False
+            self._apply_visibility()
+
+    def is_enabled(self) -> bool:
+        return self._enabled
+
+    def _apply_visibility(self, raise_: bool = False) -> None:
+        want = self._enabled and not self._auto_hidden
         try:
-            self.show()
-            self.raise_()
-        except Exception:
+            if want and (raise_ or not self.isVisible()):
+                self.show()  # sans activation : l'appli au premier plan garde le focus
+                self.raise_()
+            elif not want and self.isVisible():
+                self.hide()
+        except RuntimeError:  # barre deja detruite
             pass
 
     def refresh_state(self) -> None:
         focused = self._focus.update()
         selection = self._actions.selection_active()
+        active = self._actions.is_active()
+        # Hors Claude Desktop : masquee, sauf texte selectionne ailleurs ou lecture en cours
+        self._auto_hidden = bool(self._actions.dim_unfocused() and not (focused or selection or active))
+        self._apply_visibility()
         state = (
             bool(self._actions.service_paused),
             volume.is_muted(),
             self._actions.is_playing(),
             self._actions.show_text_window(),
-            self._actions.dim_unfocused() and not (focused or selection) and not self._hover,
-            self._actions.is_active(),
+            active,
             selection,
         )
-        current = (self._app_paused, self._muted, self._playing, self._text_on, self._dimmed, self._active,
-                   self._selection)
+        current = (self._app_paused, self._muted, self._playing, self._text_on, self._active, self._selection)
         if state == current:
             return
-        (self._app_paused, self._muted, self._playing, self._text_on, self._dimmed, self._active,
-         self._selection) = state
+        (self._app_paused, self._muted, self._playing, self._text_on, self._active, self._selection) = state
         self._refresh_buttons()
         self.update()
 
     def _refresh_buttons(self) -> None:
-        self._icons = self._icons_dim if self._dimmed else self._icons_on
+        self._icons = self._icons_on
         # Stop grise (et inactif) quand rien n'est en lecture
         self.btn_stop.setEnabled(self._active)
         self.btn_stop.setIcon((self._icons if self._active else self._icons_dim)["stop"])
@@ -182,12 +205,8 @@ class MiniBar(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing, True)
-        if self._dimmed:
-            border_color = QColor(206, 160, 160) if self._app_paused else QColor(170, 170, 170)
-            bg_color = QColor(214, 214, 214)
-        else:
-            border_color = QColor(196, 58, 58) if self._app_paused else QColor(47, 191, 58)
-            bg_color = QColor(230, 230, 230)
+        border_color = QColor(196, 58, 58) if self._app_paused else QColor(47, 191, 58)
+        bg_color = QColor(230, 230, 230)
         border_width = 3
         radius = 8
         rect = self.rect().adjusted(border_width // 2, border_width // 2, -border_width // 2, -border_width // 2)
@@ -200,17 +219,6 @@ class MiniBar(QWidget):
         painter.setPen(pen)
         painter.setBrush(Qt.NoBrush)
         painter.drawPath(path)
-
-    # La barre grisee reprend ses couleurs au survol (elle reste toujours cliquable)
-    def enterEvent(self, event):
-        self._hover = True
-        self.refresh_state()
-        super().enterEvent(event)
-
-    def leaveEvent(self, event):
-        self._hover = False
-        self.refresh_state()
-        super().leaveEvent(event)
 
     # ---------------------------------------------------------------- deplacement
     def eventFilter(self, obj, event):
