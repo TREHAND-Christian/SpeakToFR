@@ -1,4 +1,4 @@
-"""Application au premier plan : sert a masquer la barre flottante quand on n'est pas dans Claude Desktop."""
+"""Application au premier plan : sert a masquer la barre flottante hors de Claude Desktop et ChatGPT."""
 import ctypes
 import os
 from ctypes import wintypes
@@ -17,6 +17,14 @@ _kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
 CLAUDE_DESKTOP_EXES = frozenset({"claude.exe"})
+# Applis de chat dont SpeakToFR lit les reponses : exe -> origine des lectures
+CHAT_APPS = {"claude.exe": "claude", "chatgpt.exe": "chatgpt"}
+CHAT_APP_EXES = frozenset(CHAT_APPS)
+
+
+def chat_app_key(exe: str):
+    """"claude" / "chatgpt" pour l'exe d'une appli de chat suivie, sinon None."""
+    return CHAT_APPS.get((exe or "").lower())
 
 
 def foreground_pid() -> int:
@@ -47,13 +55,13 @@ def exe_name(pid: int) -> str:
 class FocusTracker:
     """Dit si la barre doit etre active d'apres l'appli au premier plan.
 
-    - une appli de `active_exes` au premier plan (Claude Desktop) -> active ;
+    - une appli de `active_exes` au premier plan (Claude Desktop, ChatGPT) -> active ;
     - toute autre appli -> inactive (barre masquee) ;
     - nos propres fenetres (barre, options, fenetre texte) ou aucune fenetre -> etat garde,
       pour que cliquer sur la barre ne la masque pas.
     """
 
-    def __init__(self, active_exes=CLAUDE_DESKTOP_EXES, initial: bool = True):
+    def __init__(self, active_exes=CHAT_APP_EXES, initial: bool = True):
         self.active_exes = frozenset(e.lower() for e in active_exes)
         self.active = bool(initial)
         self._own_pid = os.getpid()

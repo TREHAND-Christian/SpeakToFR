@@ -176,14 +176,16 @@ class OptionsWindow(QWidget):
         # --- Principal
         main = _Group("Principal")
         self.chk_pause = QCheckBox("Mettre le service en pause")
-        self.chk_pause.setToolTip("Coupe le raccourci Ctrl+Alt+Entrée et la lecture auto de Claude Desktop")
+        self.chk_pause.setToolTip("Coupe le raccourci Ctrl+Alt+Entrée et la lecture auto de Claude Desktop / ChatGPT")
         self.chk_mute = QCheckBox("Muet")
-        self.chk_auto = QCheckBox("Lecture automatique des réponses de Claude Desktop")
+        self.chk_auto = QCheckBox("Lecture automatique des réponses de Claude Desktop et ChatGPT")
         if not self._actions.claude_available:
             self.chk_auto.setEnabled(False)
-            self.chk_auto.setToolTip("Lecture de Claude Desktop indisponible sur ce PC")
+            self.chk_auto.setToolTip("Lecture de Claude Desktop / ChatGPT indisponible sur ce PC")
         self.chk_partial = QCheckBox("Lire aussi les réponses intermédiaires")
-        self.chk_partial.setToolTip("Pendant que Claude travaille, chaque texte terminé est lu sans attendre la fin")
+        self.chk_partial.setToolTip(
+            "Pendant que Claude ou ChatGPT travaille, chaque texte terminé est lu sans attendre la fin"
+        )
         if not self._actions.claude_available:
             self.chk_partial.setEnabled(False)
         for w in (self.chk_pause, self.chk_mute, self.chk_auto, self.chk_partial):
@@ -225,13 +227,15 @@ class OptionsWindow(QWidget):
         ui = _Group("Interface")
         self.chk_bar = QCheckBox("Afficher la barre flottante")
         self.chk_bar_start = QCheckBox("Afficher la barre flottante au démarrage")
-        self.chk_bar_dim = QCheckBox("Masquer la barre quand Claude Desktop n'a pas le focus")
+        self.chk_bar_dim = QCheckBox("Masquer la barre hors de Claude Desktop et ChatGPT")
         self.chk_bar_dim.setToolTip(
-            "Visible dans Claude Desktop, quand du texte est sélectionné dans une autre appli,\n"
+            "Visible dans Claude Desktop et ChatGPT, quand du texte est sélectionné dans une autre appli,\n"
             "ou pendant une lecture. Masquée ailleurs."
         )
         self.chk_selection = QCheckBox("Ailleurs, activer la barre si du texte est sélectionné")
-        self.chk_selection.setToolTip("Hors de Claude Desktop : Play lit la sélection, comme Ctrl+Alt+Entrée")
+        self.chk_selection.setToolTip(
+            "Hors de Claude Desktop et ChatGPT : Play lit la sélection, comme Ctrl+Alt+Entrée"
+        )
         self.chk_autostart = QCheckBox("Lancer SpeakToFR au démarrage de Windows")
         for w in (self.chk_bar, self.chk_bar_start, self.chk_bar_dim, self.chk_selection, self.chk_autostart):
             ui.add(w)

@@ -2,7 +2,7 @@
 
 Lecture vocale en français pour Windows. SpeakToFR lit à voix haute :
 
-- **les réponses de Claude Desktop**, automatiquement, dès qu'elles sont terminées ;
+- **les réponses de Claude Desktop et de ChatGPT Desktop**, automatiquement, dès qu'elles sont terminées ;
 - **n'importe quel texte sélectionné** dans une autre appli, avec le raccourci <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Entrée</kbd>.
 
 Un texte dans une autre langue est d'abord traduit en français. Ensuite, il est lu phrase par phrase avec une voix Windows (OneCore).
@@ -12,6 +12,7 @@ Un texte dans une autre langue est d'abord traduit en français. Ensuite, il est
 ## Fonctionnalités
 
 - **Claude Desktop** : chaque nouvelle réponse est lue dès qu'elle est terminée. Pendant que Claude travaille, ses textes intermédiaires et ses lignes d'étape (sauf les lignes d'outil comme « Utilisant… ») sont lus au fil de l'eau, à la suite, sans couper la lecture en cours. La fin de la réponse est lue sans répéter ce qui l'a déjà été. Quand tu ouvres ou changes de conversation, sa dernière réponse est chargée sans être lue, et le prochain Play la lit.
+- **ChatGPT Desktop** : même fonctionnement que pour Claude Desktop (lecture des nouvelles réponses, réponses intermédiaires, dernière réponse chargée). Les deux applis sont suivies en même temps ; Play lit la réponse de celle qui est au premier plan. Les blocs de code, les sources citées et les fichiers joints ne sont pas lus.
 - **Sélection** : <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Entrée</kbd> copie la sélection et la lit. Si le presse-papiers contient du HTML, SpeakToFR l'utilise de préférence.
 - **Traduction** vers le français avec googletrans. Un texte déjà en français n'est pas retraduit, sauf si tu forces la traduction. Les morceaux d'une sélection HTML (liens, gras, listes…) partent ensemble, en une requête par bloc d'environ 4 500 caractères. Les traductions sont gardées en cache, donc relire un texte déjà traduit est instantané.
 - **Lecture adaptée** : les blocs de code ne sont pas lus. Les URL, chemins Windows et sigles sont préparés pour être bien prononcés.
@@ -23,7 +24,7 @@ Un texte dans une autre langue est d'abord traduit en français. Ensuite, il est
 
 | Bouton | Action |
 |---|---|
-| ▶ / ❚❚ | Lecture / pause. Si rien n'est en cours, lit la dernière réponse de Claude (ou la relit), jamais une ancienne sélection. Hors de Claude Desktop, si du texte est sélectionné, lit la sélection, comme <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Entrée</kbd>. |
+| ▶ / ❚❚ | Lecture / pause. Si rien n'est en cours, lit la dernière réponse de Claude ou de ChatGPT (celle de l'appli au premier plan), ou la relit, jamais une ancienne sélection. Hors de Claude Desktop et ChatGPT, si du texte est sélectionné, lit la sélection, comme <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Entrée</kbd>. |
 | ■ | Arrête la lecture. Grisé quand rien n'est en lecture. |
 | 🔊 | Coupe ou remet le son. |
 | ▤ | Affiche ou masque la fenêtre texte. Hors lecture, elle montre la dernière réponse chargée. |
@@ -34,7 +35,7 @@ Un texte dans une autre langue est d'abord traduit en français. Ensuite, il est
 | Service actif | ![Active](docs/barre.png) |
 | Service en pause (ici avec le son coupé) | ![En pause](docs/barre-pause-service.png) |
 
-La barre s'affiche quand Claude Desktop est au premier plan, quand du texte est sélectionné dans une autre appli, ou pendant une lecture (pour garder Pause et Stop sous la main). Quand du texte est sélectionné ailleurs, Play lit la sélection. La barre ne prend jamais le focus, donc l'appli garde sa sélection quand tu cliques sur Play. Le reste du temps, la barre est masquée (option « Masquer la barre quand Claude Desktop n'a pas le focus »). Dans VS Code, c'est la barre de CodexAudio qui prend le relais. Pour déplacer la barre, il suffit de la glisser, boutons compris. Sa position est mémorisée.
+La barre s'affiche quand Claude Desktop ou ChatGPT est au premier plan, quand du texte est sélectionné dans une autre appli, ou pendant une lecture (pour garder Pause et Stop sous la main). Quand du texte est sélectionné ailleurs, Play lit la sélection. La barre ne prend jamais le focus, donc l'appli garde sa sélection quand tu cliques sur Play. Le reste du temps, la barre est masquée (option « Masquer la barre hors de Claude Desktop et ChatGPT »). Dans VS Code, c'est la barre de CodexAudio qui prend le relais. Pour déplacer la barre, il suffit de la glisser, boutons compris. Sa position est mémorisée.
 
 ## Options
 
@@ -42,11 +43,11 @@ La barre s'affiche quand Claude Desktop est au premier plan, quand du texte est 
 
 La fenêtre s'ouvre avec la roue de la barre ou par un clic sur l'icône **S2FR** de la zone de notification.
 
-- **Principal** : mettre le service en pause (coupe le raccourci et la surveillance de Claude Desktop), muet, lecture automatique des réponses de Claude Desktop, lecture des réponses intermédiaires, voix, vitesse (50 à 200 %), volume (0 à 100 %), *Tester la voix*.
-- **Interface** : afficher la barre, l'afficher au démarrage, la masquer hors de Claude Desktop, l'activer ailleurs si du texte est sélectionné, lancer SpeakToFR au démarrage de Windows.
+- **Principal** : mettre le service en pause (coupe le raccourci et la surveillance de Claude Desktop et ChatGPT), muet, lecture automatique des réponses de Claude Desktop et ChatGPT, lecture des réponses intermédiaires, voix, vitesse (50 à 200 %), volume (0 à 100 %), *Tester la voix*.
+- **Interface** : afficher la barre, l'afficher au démarrage, la masquer hors de Claude Desktop et ChatGPT, l'activer ailleurs si du texte est sélectionné, lancer SpeakToFR au démarrage de Windows.
 - **Fenêtre texte** : l'afficher, rendu fidèle à la page ou simplifié, ne pas retraduire un texte déjà en français, toujours traduire, enregistrer les fichiers HTML de debug.
 
-Le menu de l'icône **S2FR**, à côté de l'horloge, reprend l'essentiel de ces réglages : service actif, lecture auto de Claude Desktop, barre flottante, démarrage avec Windows, Options, Aide et Quitter.
+Le menu de l'icône **S2FR**, à côté de l'horloge, reprend l'essentiel de ces réglages : service actif, lecture auto de Claude Desktop / ChatGPT, barre flottante, démarrage avec Windows, Options, Aide et Quitter.
 
 ## Installation
 
@@ -99,9 +100,9 @@ Principales clés de `prefs.json` :
 |---|---|
 | `voice`, `speed` | Voix et vitesse de lecture |
 | `volume`, `muted` | Volume (0 à 100) et muet |
-| `claude_auto_read`, `claude_read_partial` | Lecture automatique des réponses de Claude Desktop, et de ses réponses intermédiaires |
+| `claude_auto_read`, `claude_read_partial` | Lecture automatique des réponses de Claude Desktop et ChatGPT, et de leurs réponses intermédiaires |
 | `show_text` | Fenêtre texte affichée |
-| `bar_x`, `bar_y`, `bar_start`, `bar_dim_unfocused`, `bar_selection_mode` | Position de la barre, affichage au démarrage, masquage hors de Claude Desktop, activation sur sélection |
+| `bar_x`, `bar_y`, `bar_start`, `bar_dim_unfocused`, `bar_selection_mode` | Position de la barre, affichage au démarrage, masquage hors de Claude Desktop et ChatGPT, activation sur sélection |
 | `x`, `y` | Position de la fenêtre texte |
 | `text_render_faithful` | Rendu fidèle de la fenêtre texte (Chromium) ; `false` = rendu simplifié |
 | `auto_detect_french`, `force_translate`, `debug_html` | Traduction et debug |
@@ -121,6 +122,12 @@ Pour vérifier la lecture de Claude Desktop sans rien lire à voix haute, lance 
 python -m codex_tts.services.claude_desktop
 ```
 
+Et pour ChatGPT Desktop (ouvert) :
+
+```powershell
+python -m codex_tts.services.claude_desktop --chatgpt
+```
+
 ## Organisation du code
 
 Le paquet s'appelle encore `codex_tts`, son nom historique.
@@ -130,7 +137,7 @@ Le paquet s'appelle encore `codex_tts`, son nom historique.
 | `main.py` | Point d'entrée : application Qt, instance unique, menu de la zone de notification, branchements |
 | `codex_tts/core/` | État partagé (`state.py`), préférences, moteur OneCore, volume, logs |
 | `codex_tts/playback/` | Lecture phrase par phrase (thread), pause, reprise, relance |
-| `codex_tts/services/` | Claude Desktop (UI Automation), raccourci global, presse-papiers, traduction, appli au premier plan |
+| `codex_tts/services/` | Claude Desktop et ChatGPT (UI Automation), raccourci global, presse-papiers, traduction, appli au premier plan |
 | `codex_tts/text/` | HTML vers texte, découpage en phrases, positions pour le surlignage, préparation de la voix |
 | `codex_tts/ui/` | Barre flottante, fenêtre Options, fenêtre texte, actions communes (`app_actions.py`) |
 | `tests/` | Tests pytest |
@@ -139,5 +146,6 @@ Le paquet s'appelle encore `codex_tts`, son nom historique.
 
 - **googletrans** utilise un service non officiel : la traduction peut échouer selon le réseau. Dans ce cas, le texte d'origine est lu.
 - **Claude Desktop** est lu grâce à l'accessibilité de Windows, en se basant sur les libellés de l'interface en français (« Messages de la conversation », « Claude a répondu »…). Si l'interface change ou passe dans une autre langue, il faut adapter les constantes en tête de `codex_tts/services/claude_desktop.py`.
+- **ChatGPT Desktop** est lu de la même façon (« Conversation », « ChatGPT a dit : », bouton « Lire à voix haute » d'une réponse terminée). Ces libellés sont aussi en tête de `claude_desktop.py`.
 - Le raccourci <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Entrée</kbd> n'est pas configurable.
 - Le chemin du script AutoHotkey (`codex_tts/core/config.py`) pointe encore vers `C:\Program Files\CodexTTS`. Sans lui, SpeakToFR simule simplement <kbd>Ctrl</kbd>+<kbd>C</kbd>.

@@ -245,7 +245,7 @@ def speak_with_ui(
     translate_text: bool = True,
     display_html_override: Optional[str] = None,
     source_url: Optional[str] = None,
-    origin: Optional[str] = None,  # "claude" ou "selection" ; None = relance de la meme lecture
+    origin: Optional[str] = None,  # "claude", "chatgpt" ou "selection" ; None = relance de la meme lecture
 ):
     if not text or text.strip() == "":
         return

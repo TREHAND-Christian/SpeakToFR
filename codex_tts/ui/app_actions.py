@@ -15,8 +15,9 @@ log = logging.getLogger(__name__)
 TEST_PHRASE = "Bonjour, ceci est un test de la voix."
 SPEED_MIN = 0.5
 SPEED_MAX = 2.0
-NO_RESPONSE_TEXT = "Aucune réponse chargée : ouvre une conversation dans Claude Desktop."
-INFO_LOADED = "Dernière réponse de Claude (Play pour la lire)"
+NO_RESPONSE_TEXT = "Aucune réponse chargée : ouvre une conversation dans Claude Desktop ou ChatGPT."
+INFO_LOADED = "Dernière réponse de {} (Play pour la lire)"
+SOURCE_LABELS = {"claude": "Claude", "chatgpt": "ChatGPT"}
 INFO_LAST_READ = "Dernière lecture (Play pour la relire)"
 
 
@@ -37,9 +38,10 @@ class AppActions:
         self.selection = None  # SelectionWatcher (texte selectionne hors Claude Desktop)
         self._read_partial: Optional[bool] = None
         self._queue: list = []  # morceaux a lire a la suite (reponses intermediaires)
-        # Derniere reponse de la conversation affichee dans Claude Desktop
-        self._loaded_text = ""
-        self._loaded_fresh = False  # pas encore lue : le prochain Play la lit
+        # Derniere reponse de la conversation affichee, par appli ("claude", "chatgpt") :
+        # (texte, pas encore lue -> le prochain Play la lit)
+        self._loaded: dict = {}
+        self._loaded_source = "claude"  # appli de la derniere reponse chargee
         self._on_service_paused: Optional[Callable[[bool], None]] = None
         self._get_auto_read: Optional[Callable[[], bool]] = None
         self._set_auto_read: Optional[Callable[[bool], None]] = None
@@ -105,19 +107,37 @@ class AppActions:
             return False
         # Verification immediate : des le retour dans Claude Desktop, la selection ne compte plus
         # (sans attendre le prochain passage de la surveillance)
-        from ..services.foreground import CLAUDE_DESKTOP_EXES, exe_name, foreground_pid
+        from ..services.foreground import CHAT_APP_EXES, exe_name, foreground_pid
 
         try:
-            if exe_name(foreground_pid()) in CLAUDE_DESKTOP_EXES:
+            if exe_name(foreground_pid()) in CHAT_APP_EXES:
                 sel.has_selection = False
                 return False
         except Exception:
             pass
         return True
 
-    def _last_read_is_claude(self) -> bool:
+    def _last_read_is(self, source: str) -> bool:
         pb = STATE.playback
-        return self.has_last_text() and pb.last_origin == "claude"
+        return self.has_last_text() and pb.last_origin == source
+
+    def _current_source(self) -> str:
+        """Appli de chat au premier plan (si elle a une reponse chargee), sinon celle de la derniere chargee."""
+        from ..services.foreground import chat_app_key, exe_name, foreground_pid
+
+        try:
+            key = chat_app_key(exe_name(foreground_pid()))
+        except Exception:
+            key = None
+        if key and key in self._loaded:
+            return key
+        return self._loaded_source
+
+    def _loaded_entry(self) -> tuple:
+        """(appli, texte, pas encore lue) de la reponse que Play lirait."""
+        source = self._current_source()
+        text, fresh = self._loaded.get(source, ("", False))
+        return source, text, fresh
 
     def read_selection(self) -> None:
         """Lit la selection de l'appli au premier plan, comme Ctrl+Alt+Entree."""
@@ -130,10 +150,10 @@ class AppActions:
 
     # ---------------------------------------------------------------- reponse chargee
     def loaded_text(self) -> str:
-        return self._loaded_text
+        return self._loaded_entry()[1]
 
-    def set_loaded_text(self, text: str, fresh: bool = True) -> None:
-        """Derniere reponse de la conversation affichee dans Claude Desktop.
+    def set_loaded_text(self, text: str, fresh: bool = True, source: str = "claude") -> None:
+        """Derniere reponse de la conversation affichee dans Claude Desktop ou ChatGPT (`source`).
 
         fresh=True : pas encore lue, le prochain Play la lira (conversation ouverte ou changee).
         fresh=False : elle est lue tout de suite (lecture automatique).
@@ -141,13 +161,15 @@ class AppActions:
         text = (text or "").strip()
         if not text:
             return
-        if text == self._loaded_text and not fresh:
-            self._loaded_fresh = False
+        source = source or "claude"
+        old_text, _old_fresh = self._loaded.get(source, ("", False))
+        self._loaded_source = source
+        if text == old_text and not fresh:
+            self._loaded[source] = (text, False)
             return
-        if text == self._loaded_text:
+        if text == old_text:
             return
-        self._loaded_text = text
-        self._loaded_fresh = bool(fresh)
+        self._loaded[source] = (text, bool(fresh))
         # Fenetre texte ouverte sans lecture : elle montre la nouvelle reponse
         if fresh and STATE.ui.ctrl_window is not None and not self.is_active() and self.show_text_window():
             self.open_idle_text_window()
@@ -155,7 +177,7 @@ class AppActions:
 
     # ---------------------------------------------------------------- file d'attente
     def read_partial(self) -> bool:
-        """Lire aussi les reponses intermediaires de Claude Desktop, au fil de l'eau."""
+        """Lire aussi les reponses intermediaires de Claude Desktop / ChatGPT, au fil de l'eau."""
         if self._read_partial is None:
             self._read_partial = pref_bool("claude_read_partial", True)
         return self._read_partial
@@ -204,20 +226,22 @@ class AppActions:
         BUS.settings_changed.emit()
 
     def play_last(self) -> None:
-        """Rien en cours : reponse de Claude Desktop (chargee, ou derniere lue), jamais une ancienne selection.
+        """Rien en cours : reponse de l'appli de chat (chargee, ou derniere lue), jamais une ancienne selection.
 
+        L'appli est Claude Desktop ou ChatGPT : celle au premier plan, sinon la derniere qui a charge une reponse.
         - reponse chargee pas encore lue -> on la lit ;
-        - derniere lecture = une reponse de Claude -> on la relit sans retraduire ;
-        - derniere lecture = une selection -> on revient a la reponse chargee de Claude.
+        - derniere lecture = cette reponse -> on la relit sans retraduire ;
+        - derniere lecture = une selection ou l'autre appli -> on revient a la reponse chargee.
         """
         pb = STATE.playback
         root = STATE.ui.root
         self.clear_queue()
-        if self._loaded_text and root is not None and (self._loaded_fresh or not self._last_read_is_claude()):
+        source, text, fresh = self._loaded_entry()
+        if text and root is not None and (fresh or not self._last_read_is(source)):
             from .ui_main import speak_with_ui  # import local (evite les cycles)
 
-            self._loaded_fresh = False
-            speak_with_ui(root, text=self._loaded_text, reuse_ui=True, translate_text=True, origin="claude")
+            self._loaded[source] = (text, False)
+            speak_with_ui(root, text=text, reuse_ui=True, translate_text=True, origin=source)
         elif self.has_last_text():
             pb.sentence_index = 0
             pb.clear_flags()
@@ -315,8 +339,9 @@ class AppActions:
 
     def _idle_content(self) -> tuple:
         pb = STATE.playback
-        if self._loaded_text and (self._loaded_fresh or not self._last_read_is_claude()):
-            return self._loaded_text, None, INFO_LOADED
+        source, text, fresh = self._loaded_entry()
+        if text and (fresh or not self._last_read_is(source)):
+            return text, None, INFO_LOADED.format(SOURCE_LABELS.get(source, source))
         if self.has_last_text():
             return pb.last_text, pb.last_display_html, INFO_LAST_READ
         return NO_RESPONSE_TEXT, None, ""
@@ -331,7 +356,7 @@ class AppActions:
             log.exception("Ouverture de la fenetre texte impossible")
 
     def dim_unfocused(self) -> bool:
-        """Masquer la barre quand Claude Desktop n'est pas au premier plan (pref historique "dim")."""
+        """Masquer la barre hors de Claude Desktop et ChatGPT (pref historique "dim")."""
         if self._dim_unfocused is None:
             self._dim_unfocused = pref_bool("bar_dim_unfocused", True)
         return self._dim_unfocused

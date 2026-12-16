@@ -1,7 +1,8 @@
-"""Lecture automatique des reponses de Claude Desktop (accessibilite Windows / UI Automation).
+"""Lecture automatique des reponses de Claude Desktop et de ChatGPT (accessibilite Windows / UI Automation).
 
 Principe :
-- un thread surveille la fenetre Claude Desktop (claude.exe) ;
+- un thread surveille les fenetres Claude Desktop (claude.exe) et ChatGPT (ChatGPT.exe), chacune
+  avec son propre suivi ;
 - quand la derniere reponse de Claude passe de "en cours" a "terminee"
   (la barre d'actions du message, avec "Lire a voix haute", apparait), son texte
   est extrait et envoye a SpeakToFR (`callback`) ;
@@ -11,8 +12,12 @@ Principe :
   ou paragraphe deja suivi d'un autre) est envoye tout de suite (`on_partial`) ; a la fin,
   seule la partie pas encore envoyee est a lire. Les lignes d'etat ("Utilisant ...") sont ignorees.
 
+ChatGPT : les messages sont a plat dans la zone "Conversation", chaque reponse commence par le
+titre cache "ChatGPT a dit :" et se termine par sa barre d'actions ("Lire a voix haute"...).
+
 Test sans lecture (Claude Desktop ouvert) :
     python -m codex_tts.services.claude_desktop
+    python -m codex_tts.services.claude_desktop --chatgpt
 """
 from __future__ import annotations
 
@@ -21,7 +26,7 @@ import logging
 import os
 import re
 import threading
-from typing import Optional
+from typing import Callable, NamedTuple, Optional
 
 from PySide6.QtCore import QObject, Signal
 
@@ -39,6 +44,19 @@ MESSAGE_PREFIX = "Message "
 CLAUDE_PREFIX = "Claude a répondu"
 STREAMING_PREFIX = "Message en cours"  # nom du groupe pendant la generation de la reponse
 ACTIONS_TOOLBAR = "Actions du message"
+
+# --- Libelles de ChatGPT Desktop (francais ; anglais en secours) ---
+CHATGPT_PROCESS = "chatgpt.exe"
+CHATGPT_CONVERSATION = "Conversation"  # zone qui contient les messages
+CHATGPT_USER_MARKERS = ("Vous avez dit", "You said")
+CHATGPT_ASSISTANT_MARKERS = ("ChatGPT a dit", "ChatGPT said")
+# Barre d'actions d'une reponse terminee
+CHATGPT_DONE_BUTTONS = frozenset({"Lire à voix haute", "Évaluer la réponse", "Read aloud"})
+# Boutons places apres un libelle qui n'est pas a lire (langage d'un bloc de code, fichier joint)
+SKIP_LABEL_BUTTONS = frozenset({"Activer le retour à la ligne", "Copier le code", "Télécharger le fichier",
+                                "Copy code"})
+# Source citee (pastille "Site: titre, https://...") : pas lue
+_CITATION = re.compile(r",\s*https?://")
 
 POLL_SECONDS = 1.0
 # Lignes d'etat des outils (trop repetitives pour etre lues) ; les autres lignes d'etape resument le travail
@@ -132,10 +150,11 @@ def _inline_text(ctrl) -> str:
     return "".join(parts)
 
 
-def _walk(ctrl, paragraphs: list[str], button_names: set[str], state: dict) -> None:
-    """Parcourt les enfants : les TextControl voisins forment un meme paragraphe."""
+def _walk(ctrl, paragraphs: list[str], button_names: set[str], state: dict, children=None) -> None:
+    """Parcourt les enfants (ou la liste `children`) : les TextControl voisins forment un meme paragraphe."""
     buf: list[str] = []
     only_code = [True]  # le paragraphe ne contient que du code (ligne de commande, bloc) : non lu
+    start = len(paragraphs)  # ce que ce conteneur a ajoute commence ici
 
     def flush() -> None:
         if buf:
@@ -146,7 +165,8 @@ def _walk(ctrl, paragraphs: list[str], button_names: set[str], state: dict) -> N
             if text and not skip and not _LIST_MARKER.match(text):
                 paragraphs.append(text)
 
-    for child in ctrl.GetChildren():
+    done_buttons = state.get("done_buttons") or ()
+    for child in (ctrl.GetChildren() if children is None else children):
         kind = child.ControlTypeName
         name = (child.Name or "").strip()
         if kind == "StatusBarControl":
@@ -159,6 +179,16 @@ def _walk(ctrl, paragraphs: list[str], button_names: set[str], state: dict) -> N
         if state.get("complete"):
             continue  # horodatage etc. apres la barre d'actions
         if kind == "ButtonControl":
+            if name in done_buttons:
+                flush()
+                state["complete"] = True  # barre d'actions d'une reponse terminee (ChatGPT)
+                continue
+            if name in SKIP_LABEL_BUTTONS:
+                # Langage d'un bloc de code, nom d'un fichier joint : pas lus (en cours ou deja range)
+                buf.clear()
+                only_code[0] = True
+                if len(paragraphs) > start and paragraphs[-1] is not None:
+                    paragraphs.pop()
             flush()
             if name:
                 button_names.add(name)
@@ -171,6 +201,14 @@ def _walk(ctrl, paragraphs: list[str], button_names: set[str], state: dict) -> N
                 except Exception:
                     pass
             paragraphs.append(None)  # repere : ce qui precede est termine (outil, ligne d'etat...)
+            continue
+        if kind == "HyperlinkControl":
+            if _CITATION.search(name):
+                continue  # source citee : pas lue
+            text = name or _inline_text(child).strip()
+            if text:
+                buf.append(text)  # lien dans le texte : il fait partie du paragraphe
+                only_code[0] = False
             continue
         if kind == "TextControl":
             if name.startswith(CLAUDE_PREFIX):
@@ -226,17 +264,22 @@ def _scan(win) -> Optional[dict]:
     buttons: set[str] = set()
     state: dict = {}
     _walk(last, items, buttons, state)
+    m = _MSG_NUM.search(last.Name or "")
+    LAST_REASON = f"'{last.Name}'"
+    return _info_from_items(last.Name or "", int(m.group(2)) if m else None, items, buttons, state)
+
+
+def _info_from_items(name: str, total, items: list, buttons: set, state: dict) -> dict:
+    """Etat d'une reponse a partir des paragraphes releves (reperes None compris)."""
     items = [p for p in items if p is None or p not in buttons]
     # Un paragraphe suivi d'autre chose est termine ; le tout dernier peut encore s'ecrire
     trailing_open = bool(items) and items[-1] is not None
     paragraphs = [p for p in items if p is not None]
     # Un titre sans ponctuation finale serait colle a la phrase suivante par la synthese vocale.
     paragraphs = [p if p[-1] in ".!?:;…»)" else p + "." for p in paragraphs]
-    m = _MSG_NUM.search(last.Name or "")
-    LAST_REASON = f"'{last.Name}'"
     return {
-        "name": last.Name or "",
-        "total": int(m.group(2)) if m else None,
+        "name": name,
+        "total": total,
         "claude": bool(state.get("claude")),
         "complete": bool(state.get("complete")),
         "text": "\n\n".join(paragraphs),
@@ -244,6 +287,74 @@ def _scan(win) -> Optional[dict]:
         "done_count": len(paragraphs) - (1 if trailing_open else 0),
         "status": list(dict.fromkeys(state.get("status", []))),
     }
+
+
+# ----------------------------------------------------------------------------
+# ChatGPT Desktop
+# ----------------------------------------------------------------------------
+def _marker_kind(ctrl) -> Optional[str]:
+    """'user' / 'assistant' pour les titres caches qui ouvrent chaque message de ChatGPT."""
+    try:
+        if ctrl.ControlTypeName != "TextControl":
+            return None
+        name = (ctrl.Name or "").strip()
+    except Exception:
+        return None
+    if name.startswith(CHATGPT_ASSISTANT_MARKERS):
+        return "assistant"
+    if name.startswith(CHATGPT_USER_MARKERS):
+        return "user"
+    return None
+
+
+def _find_turns(children, depth: int = 0, max_depth: int = 6) -> list:
+    """Groupes d'echange (question + reponse) de ChatGPT : liste des enfants de chaque groupe."""
+    found = []
+    for c in children:
+        try:
+            if c.ControlTypeName != "GroupControl":
+                continue
+            kids = c.GetChildren()
+        except Exception:
+            continue
+        if any(_marker_kind(k) for k in kids):
+            found.append(kids)
+        elif depth < max_depth:
+            found.extend(_find_turns(kids, depth + 1, max_depth))
+    return found
+
+
+def _scan_chatgpt(win) -> Optional[dict]:
+    """Etat de la derniere reponse de ChatGPT (None si la conversation est introuvable)."""
+    global LAST_REASON
+    conv = win.GroupControl(Name=CHATGPT_CONVERSATION)
+    if not conv.Exists(0, 0):
+        LAST_REASON = f"zone '{CHATGPT_CONVERSATION}' introuvable"
+        return None
+    turns = _find_turns(conv.GetChildren())
+    if not turns:
+        LAST_REASON = "aucun message dans la conversation"
+        return None
+    total = sum(1 for kids in turns for k in kids if _marker_kind(k))
+    kids = turns[-1]
+    last_idx, last_kind = None, None
+    for i, k in enumerate(kids):
+        kind = _marker_kind(k)
+        if kind:
+            last_idx, last_kind = i, kind
+    name = f"ChatGPT, message {total}"
+    LAST_REASON = f"'{name}'"
+    if last_kind != "assistant":
+        info = _info_from_items(name, total, [], set(), {})
+        info["streaming"] = False
+        return info
+    items: list = []
+    buttons: set[str] = set()
+    state: dict = {"claude": True, "done_buttons": CHATGPT_DONE_BUTTONS}
+    _walk(None, items, buttons, state, children=kids[last_idx + 1:])
+    info = _info_from_items(name, total, items, buttons, state)
+    info["streaming"] = not info["complete"]  # reponse en cours d'ecriture
+    return info
 
 
 def is_tool_line(name: str) -> bool:
@@ -333,7 +444,8 @@ class ResponseTracker:
                 self._new_response()
             self.prev_total = None
             self.conv = title
-        if info["name"].startswith(STREAMING_PREFIX):
+        streaming = info["streaming"] if "streaming" in info else info["name"].startswith(STREAMING_PREFIX)
+        if streaming:
             if not self.pending:
                 self._new_response()  # nouvelle reponse
             self.pending = True
@@ -399,13 +511,45 @@ def _read_last_claude_message(win) -> Optional[tuple[bool, str]]:
 # ----------------------------------------------------------------------------
 # Surveillance
 # ----------------------------------------------------------------------------
-class ClaudeDesktopReader(QObject):
-    """Dans le thread de l'interface : `callback(texte)` quand une reponse vient de se terminer,
-    `on_loaded(texte)` quand une conversation est ouverte ou changee (derniere reponse, sans lecture)."""
+class ChatApp(NamedTuple):
+    key: str  # origine des lectures : "claude" / "chatgpt"
+    label: str
+    exe: str
+    scan: Callable
 
-    _ready = Signal(str, str)  # (reponse complete, partie pas encore envoyee en "partial")
-    _loaded = Signal(str)
-    _partial = Signal(str)
+
+CHAT_APPS = (
+    ChatApp("claude", "Claude Desktop", PROCESS_NAME, _scan),
+    ChatApp("chatgpt", "ChatGPT", CHATGPT_PROCESS, _scan_chatgpt),
+)
+APP_LABELS = {a.key: a.label for a in CHAT_APPS}
+
+
+def _find_app_windows() -> dict:
+    """Fenetres des applis suivies, par nom d'executable."""
+    exes = {a.exe for a in CHAT_APPS}
+    out: dict = {}
+    for w in auto.GetRootControl().GetChildren():
+        try:
+            if w.ControlTypeName != "WindowControl":
+                continue
+            exe = _exe_name(w.ProcessId)
+            if exe in exes:
+                out.setdefault(exe, []).append(w)
+        except Exception:
+            continue
+    return out
+
+
+class ClaudeDesktopReader(QObject):
+    """Surveille Claude Desktop et ChatGPT. Dans le thread de l'interface :
+    `callback(texte, reste, origine)` quand une reponse vient de se terminer,
+    `on_loaded(texte, origine)` quand une conversation est ouverte ou changee (sans lecture),
+    `on_partial(morceau, origine)` pour une reponse intermediaire. origine = "claude" / "chatgpt"."""
+
+    _ready = Signal(str, str, str)  # (reponse complete, partie pas encore envoyee en "partial", origine)
+    _loaded = Signal(str, str)
+    _partial = Signal(str, str)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -423,26 +567,26 @@ class ClaudeDesktopReader(QObject):
     def available(self) -> bool:
         return auto is not None
 
-    def _deliver(self, text: str, remaining: str) -> None:
+    def _deliver(self, text: str, remaining: str, source: str) -> None:
         if self.callback is not None:
             try:
-                self.callback(text, remaining)
+                self.callback(text, remaining, source)
             except Exception:
-                log.exception("Lecture de la reponse Claude Desktop")
+                log.exception("Lecture de la reponse (%s)", source)
 
-    def _deliver_partial(self, text: str) -> None:
+    def _deliver_partial(self, text: str, source: str) -> None:
         if self.on_partial is not None:
             try:
-                self.on_partial(text)
+                self.on_partial(text, source)
             except Exception:
-                log.exception("Lecture d'une reponse intermediaire de Claude Desktop")
+                log.exception("Lecture d'une reponse intermediaire (%s)", source)
 
-    def _deliver_loaded(self, text: str) -> None:
+    def _deliver_loaded(self, text: str, source: str) -> None:
         if self.on_loaded is not None:
             try:
-                self.on_loaded(text)
+                self.on_loaded(text, source)
             except Exception:
-                log.exception("Chargement de la reponse Claude Desktop")
+                log.exception("Chargement de la reponse (%s)", source)
 
     def set_enabled(self, enabled: bool) -> None:
         if enabled == self._enabled:
@@ -462,47 +606,60 @@ class ClaudeDesktopReader(QObject):
         self._thread.start()
 
     def _run(self) -> None:
-        log.info("Claude Desktop : surveillance demarree")
-        tracker = ResponseTracker()
-        last_state = None
-        window_seen = False
+        log.info("Claude Desktop / ChatGPT : surveillance demarree")
+        trackers = {a.key: ResponseTracker() for a in CHAT_APPS}
+        last_state: dict = {}
+        seen: dict = {}
         with auto.UIAutomationInitializerInThread():
             while not self._stop.wait(POLL_SECONDS):
                 try:
-                    win = _find_claude_window()
-                    if win is None:
-                        if window_seen:
-                            log.info("Claude Desktop : fenetre introuvable")
-                        window_seen = False
-                        tracker.reset()
-                        continue
-                    if not window_seen:
-                        log.info("Claude Desktop : fenetre trouvee")
-                        window_seen = True
-                    info = _scan(win)
-                    if info is None:
-                        tracker.reset()
-                        continue
-                    title = _conversation_title(win)
-                    if title != tracker.conv:
-                        log.info("Claude Desktop : conversation '%s'", title)
-                    state = (info["name"], info["claude"], info["complete"])
-                    if state != last_state:
-                        log.info("Claude Desktop : %s | Claude=%s | terminee=%s", *state)
-                        last_state = state
-                    action, text = tracker.feed(info, title)
-                    if action == "partial":
-                        log.info("Claude Desktop : reponse intermediaire (%d car.)", len(text))
-                        self._partial.emit(text)
-                    elif action == "read":
-                        log.info("Claude Desktop : reponse terminee (%d car., %d pas encore lus)",
-                                 len(text), len(tracker.remaining))
-                        self._ready.emit(text, tracker.remaining)
-                    elif action == "load":
-                        log.info("Claude Desktop : derniere reponse chargee (%d car.)", len(text))
-                        self._loaded.emit(text)
+                    windows = _find_app_windows()
                 except Exception:
-                    log.exception("Surveillance de Claude Desktop")
+                    log.exception("Recherche des fenetres Claude Desktop / ChatGPT")
+                    continue
+                for app in CHAT_APPS:
+                    try:
+                        self._poll_app(app, windows.get(app.exe) or [], trackers[app.key], last_state, seen)
+                    except Exception:
+                        log.exception("Surveillance de %s", app.label)
+
+    def _poll_app(self, app: ChatApp, wins: list, tracker: "ResponseTracker", last_state: dict, seen: dict) -> None:
+        if not wins:
+            if seen.get(app.key):
+                log.info("%s : fenetre introuvable", app.label)
+            seen[app.key] = False
+            tracker.reset()
+            return
+        if not seen.get(app.key):
+            log.info("%s : fenetre trouvee", app.label)
+            seen[app.key] = True
+        win = info = None
+        for w in wins:  # ChatGPT peut avoir plusieurs fenetres : celle qui montre une conversation
+            info = app.scan(w)
+            if info is not None:
+                win = w
+                break
+        if info is None:
+            tracker.reset()
+            return
+        title = _conversation_title(win)
+        if title != tracker.conv:
+            log.info("%s : conversation '%s'", app.label, title)
+        state = (info["name"], info["claude"], info["complete"])
+        if state != last_state.get(app.key):
+            log.info("%s : %s | reponse=%s | terminee=%s", app.label, *state)
+            last_state[app.key] = state
+        action, text = tracker.feed(info, title)
+        if action == "partial":
+            log.info("%s : reponse intermediaire (%d car.)", app.label, len(text))
+            self._partial.emit(text, app.key)
+        elif action == "read":
+            log.info("%s : reponse terminee (%d car., %d pas encore lus)",
+                     app.label, len(text), len(tracker.remaining))
+            self._ready.emit(text, tracker.remaining, app.key)
+        elif action == "load":
+            log.info("%s : derniere reponse chargee (%d car.)", app.label, len(text))
+            self._loaded.emit(text, app.key)
 
 
 def _dump_tree(ctrl, depth: int = 0, out=None) -> None:
@@ -519,6 +676,20 @@ def _dump_tree(ctrl, depth: int = 0, out=None) -> None:
 
 if __name__ == "__main__":
     import sys
+    if "--chatgpt" in sys.argv:
+        with auto.UIAutomationInitializerInThread():
+            wins = _find_app_windows().get(CHATGPT_PROCESS) or []
+            for w in wins:
+                info = _scan_chatgpt(w)
+                if info is not None:
+                    print("Titre :", _conversation_title(w))
+                    print({k: v for k, v in info.items() if k not in ("text", "paragraphs")})
+                    print("-" * 60)
+                    print(info["text"])
+                    break
+            else:
+                print("Rien a lire :", LAST_REASON if wins else "fenetre ChatGPT introuvable")
+        raise SystemExit
     if "--tree" in sys.argv:
         with auto.UIAutomationInitializerInThread():
             w = _find_claude_window()

@@ -1,6 +1,6 @@
 """Texte selectionne dans l'appli au premier plan (accessibilite Windows / UI Automation).
 
-Hors de Claude Desktop, quand du texte est selectionne, la barre flottante redevient active
+Hors de Claude Desktop et ChatGPT, quand du texte est selectionne, la barre flottante redevient active
 et son bouton Play lit la selection (comme Ctrl+Alt+Entree). Rien n'est copie pour le savoir :
 on lit seulement la selection exposee par l'appli (TextPattern), toutes les 0,4 s.
 """
@@ -11,7 +11,7 @@ import os
 import threading
 from typing import Optional
 
-from .foreground import CLAUDE_DESKTOP_EXES, exe_name, foreground_pid
+from .foreground import CHAT_APP_EXES, exe_name, foreground_pid
 
 try:
     import uiautomation as auto
@@ -77,8 +77,8 @@ class SelectionWatcher:
         pid = foreground_pid()
         if not pid or pid == self._own_pid:
             return self.has_selection  # nos propres fenetres : on garde l'etat
-        if exe_name(pid) in CLAUDE_DESKTOP_EXES:
-            return False  # dans Claude Desktop, Play garde son role habituel
+        if exe_name(pid) in CHAT_APP_EXES:
+            return False  # dans Claude Desktop / ChatGPT, Play garde son role habituel
         return bool(selected_text(auto.GetFocusedControl()).strip())
 
     def _run(self) -> None:

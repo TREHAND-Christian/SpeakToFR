@@ -2,9 +2,9 @@
 
 Boutons : lecture/pause, stop, muet, fenetre texte, options.
 Bordure verte = service actif, rouge = service en pause.
-Barre normale seulement quand Claude Desktop est au premier plan, grisee dans toute
-autre appli (VS Code compris : c'est alors la barre CodexAudio qui sert). Elle reprend ses
-couleurs au survol de la souris et reste toujours cliquable.
+Barre affichee quand Claude Desktop ou ChatGPT est au premier plan, quand du texte est
+selectionne dans une autre appli, ou pendant une lecture ; masquee ailleurs (dans VS Code,
+c'est la barre CodexAudio qui sert).
 La barre se deplace en glissant n'importe ou (boutons compris) ; sa position est memorisee.
 """
 import ctypes

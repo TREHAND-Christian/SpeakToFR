@@ -51,7 +51,6 @@ log = logging.getLogger("codex_tts.main")
 
 def _selftest_web(out_path: str) -> int:
     """Diagnostic : affiche une page test dans la vue Chromium, ecrit le resultat dans out_path."""
-    import json as _json
     from PySide6.QtCore import QTimer
 
     from codex_tts.text.html_faithful import web_document
@@ -164,28 +163,31 @@ def main():
     setattr(app, "_claude_desktop_reader", claude_reader)
     auto_read = {"on": bool((load_prefs() or {}).get("claude_auto_read", True))}
 
-    def _on_claude_partial(text: str) -> None:
-        """Reponse intermediaire terminee (pendant que Claude travaille) : lue a la suite."""
+    def _on_claude_partial(text: str, source: str = "claude") -> None:
+        """Reponse intermediaire terminee (pendant que Claude / ChatGPT travaille) : lue a la suite."""
         if auto_read["on"] and ACTIONS.read_partial():
-            ACTIONS.enqueue_reading(text, origin="claude")
+            ACTIONS.enqueue_reading(text, origin=source)
 
-    def _on_claude_response(text: str, remaining: str = None) -> None:
+    def _on_claude_response(text: str, remaining: str = None, source: str = "claude") -> None:
         """Reponse terminee : lue (la partie pas encore lue) si la lecture auto est active, sinon gardee pour Play."""
         if remaining is None:
             remaining = text
         if auto_read["on"]:
             partial = ACTIONS.read_partial()
-            ACTIONS.enqueue_reading(remaining if partial else text, origin="claude")
+            ACTIONS.enqueue_reading(remaining if partial else text, origin=source)
             # Lue en plusieurs morceaux : le prochain Play relira la reponse entiere
             chunked = partial and remaining.strip() != text.strip()
-            ACTIONS.set_loaded_text(text, fresh=chunked)
+            ACTIONS.set_loaded_text(text, fresh=chunked, source=source)
         else:
-            ACTIONS.set_loaded_text(text)
+            ACTIONS.set_loaded_text(text, source=source)
+
+    def _on_claude_loaded(text: str, source: str = "claude") -> None:
+        ACTIONS.set_loaded_text(text, source=source)
 
     claude_reader.callback = _on_claude_response
     claude_reader.on_partial = _on_claude_partial
     # Conversation ouverte ou changee : sa derniere reponse est chargee, le prochain Play la lit
-    claude_reader.on_loaded = ACTIONS.set_loaded_text
+    claude_reader.on_loaded = _on_claude_loaded
 
     def _make_status_icon(color: str) -> QIcon:
         size = 16
@@ -300,7 +302,7 @@ def main():
         service_action.setChecked(True)
         service_action.triggered.connect(lambda checked: ACTIONS.set_service_paused(not checked))
 
-        claude_action = menu.addAction("Lecture auto Claude Desktop")
+        claude_action = menu.addAction("Lecture auto Claude Desktop / ChatGPT")
         claude_action.setCheckable(True)
         claude_action.setChecked(auto_read["on"])
         claude_action.setEnabled(claude_reader.available)

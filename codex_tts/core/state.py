@@ -37,7 +37,7 @@ class PlaybackState:
 
     # Lecture demandee et pas terminee (traduction, lecture ou pause) : pilote la barre flottante
     busy: bool = False
-    # Origine de la derniere lecture : "claude" (reponse de Claude Desktop) ou "selection"
+    # Origine de la derniere lecture : "claude" (Claude Desktop), "chatgpt" (ChatGPT) ou "selection"
     last_origin: str = ""
 
     current_thread: Optional[threading.Thread] = None

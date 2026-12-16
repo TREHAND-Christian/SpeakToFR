@@ -163,13 +163,13 @@
     <div class="card">
       <h1>SpeakToFR - Aide</h1>
       <div class="subtitle">
-        Lecture vocale en français des réponses de Claude Desktop et de tout texte sélectionné,
+        Lecture vocale en français des réponses de Claude Desktop et de ChatGPT, et de tout texte sélectionné,
         avec traduction automatique.
       </div>
       <nav>
         <a href="#demarrage">Démarrage rapide</a>
         <a href="#barre">Barre flottante</a>
-        <a href="#claude">Claude Desktop</a>
+        <a href="#claude">Claude Desktop et ChatGPT</a>
         <a href="#texte">Fenêtre texte</a>
         <a href="#options">Options</a>
         <a href="#menu">Menu S2FR</a>
@@ -182,7 +182,7 @@
           SpeakToFR tourne en arrière-plan : son icône <strong>S2FR</strong> est à côté de l'horloge
           (lettres vertes = actif, rouges = en pause).
         </li>
-        <li><strong>Claude Desktop</strong> : chaque nouvelle réponse est lue toute seule dès qu'elle est terminée.</li>
+        <li><strong>Claude Desktop et ChatGPT</strong> : chaque nouvelle réponse est lue toute seule dès qu'elle est terminée.</li>
         <li>
           <strong>Autre appli</strong> : sélectionne un texte puis appuie sur
           <span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Entrée</kbd></span>. Sans sélection, une alerte s'affiche.
@@ -193,7 +193,7 @@
       <h2 id="barre">La barre flottante</h2>
       <div class="shot"><img src="data:image/png;base64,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" alt="Barre flottante" /></div>
       <table>
-        <tr><td class="icon">▶ ❚❚</td><td><strong>Lecture / pause.</strong> Si rien n'est en cours, lit la dernière réponse de Claude Desktop (ou la relit), jamais une ancienne sélection. Dans une autre appli, si du texte est sélectionné, lit la sélection, comme <span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Entrée</kbd></span>.</td></tr>
+        <tr><td class="icon">▶ ❚❚</td><td><strong>Lecture / pause.</strong> Si rien n'est en cours, lit la dernière réponse de Claude Desktop ou de ChatGPT (celle de l'appli au premier plan), ou la relit, jamais une ancienne sélection. Dans une autre appli, si du texte est sélectionné, lit la sélection, comme <span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Entrée</kbd></span>.</td></tr>
         <tr><td class="icon">■</td><td><strong>Stop.</strong> Grisé quand rien n'est en lecture.</td></tr>
         <tr><td class="icon">🔊</td><td><strong>Muet.</strong> Coupe seulement le son de SpeakToFR, pas celui de Windows.</td></tr>
         <tr><td class="icon">▤</td><td><strong>Fenêtre texte.</strong> L'affiche ou la masque.</td></tr>
@@ -205,7 +205,7 @@
         <tr><td><img src="data:image/png;base64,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" alt="Barre rouge" /></td><td>Bordure rouge : service en pause. Ici, le son est aussi coupé (haut-parleur barré).</td></tr>
       </table>
       <p>
-        La barre est <strong>masquée</strong> quand Claude Desktop n'est pas au premier plan et que rien n'est
+        La barre est <strong>masquée</strong> quand ni Claude Desktop ni ChatGPT n'est au premier plan et que rien n'est
         sélectionné. Elle reste affichée pendant une lecture, pour garder Pause et Stop sous la main.
       </p>
       <p>
@@ -217,11 +217,11 @@
         Dans VS Code, c'est la barre de l'extension CodexAudio qui prend le relais.
       </p>
 
-      <h2 id="claude">Claude Desktop</h2>
+      <h2 id="claude">Claude Desktop et ChatGPT</h2>
       <ul>
-        <li>Les nouvelles réponses sont lues automatiquement si l'option <em>Lecture automatique</em> est cochée.</li>
+        <li>Les nouvelles réponses de Claude Desktop et de ChatGPT sont lues automatiquement si l'option <em>Lecture automatique</em> est cochée. Les deux applis sont suivies en même temps.</li>
         <li>
-          <strong>Réponses intermédiaires :</strong> pendant que Claude travaille, ses textes intermédiaires et ses lignes d'étape
+          <strong>Réponses intermédiaires :</strong> pendant que Claude ou ChatGPT travaille, ses textes intermédiaires et ses lignes d'étape
           sont lus au fil de l'eau, à la suite, sans couper la lecture en cours. Les lignes d'outil (« Utilisant… ») ne sont pas lues.
           La fin de la réponse est lue sans répéter ce qui l'a déjà été.
         </li>
@@ -229,7 +229,7 @@
           Quand tu ouvres ou changes de conversation, sa dernière réponse est <strong>chargée sans être lue</strong> :
           appuie sur ▶ pour l'écouter.
         </li>
-        <li>Les blocs de code ne sont pas lus.</li>
+        <li>Les blocs de code ne sont pas lus, ni, dans ChatGPT, les sources citées et les fichiers joints.</li>
         <li>Une réponse déjà en français n'est pas retraduite.</li>
       </ul>
 
@@ -254,13 +254,13 @@
           <p class="muted">Ouvre-les avec la roue de la barre, ou par un clic sur l'icône S2FR.</p>
           <p><strong>Principal</strong></p>
           <ul>
-            <li><em>Mettre le service en pause</em> : coupe le raccourci et la surveillance de Claude Desktop.</li>
-            <li><em>Muet</em>, <em>lecture automatique</em> des réponses de Claude Desktop, et de ses <em>réponses intermédiaires</em>.</li>
+            <li><em>Mettre le service en pause</em> : coupe le raccourci et la surveillance de Claude Desktop et ChatGPT.</li>
+            <li><em>Muet</em>, <em>lecture automatique</em> des réponses de Claude Desktop et ChatGPT, et de leurs <em>réponses intermédiaires</em>.</li>
             <li><em>Voix</em>, <em>vitesse</em> (50 à 200 %), <em>volume</em> (0 à 100 %), <em>Tester la voix</em>.</li>
           </ul>
           <p><strong>Interface</strong></p>
           <ul>
-            <li>Afficher la barre, l'afficher au démarrage, la masquer hors de Claude Desktop.</li>
+            <li>Afficher la barre, l'afficher au démarrage, la masquer hors de Claude Desktop et ChatGPT.</li>
             <li>L'activer ailleurs quand du texte est sélectionné (▶ lit alors la sélection).</li>
             <li>Lancer SpeakToFR au démarrage de Windows.</li>
           </ul>
@@ -277,7 +277,7 @@
       <p>Un clic ouvre les Options. Un clic droit affiche le menu :</p>
       <ul>
         <li><em>Service actif (Ctrl+Alt+Entrée)</em> : décoché, le service est en pause.</li>
-        <li><em>Lecture auto Claude Desktop</em>, <em>Barre flottante</em>, <em>Démarrage automatique Windows</em>.</li>
+        <li><em>Lecture auto Claude Desktop / ChatGPT</em>, <em>Barre flottante</em>, <em>Démarrage automatique Windows</em>.</li>
         <li><em>Options...</em>, <em>Aide</em> (cette page), <em>Quitter</em>.</li>
       </ul>
 
@@ -296,9 +296,9 @@
           <td>Le service est peut-être en pause (barre rouge). Une autre appli utilise peut-être le même raccourci.</td>
         </tr>
         <tr>
-          <td>Claude Desktop n'est pas lu</td>
+          <td>Claude Desktop ou ChatGPT n'est pas lu</td>
           <td>
-            Claude Desktop doit être ouvert, avec son interface en français, et l'option <em>Lecture automatique</em> cochée.
+            L'appli (Claude Desktop ou ChatGPT) doit être ouverte, avec son interface en français, et l'option <em>Lecture automatique</em> cochée.
             Le service ne doit pas être en pause.
           </td>
         </tr>
