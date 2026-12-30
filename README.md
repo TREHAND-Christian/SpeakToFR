@@ -53,7 +53,7 @@ Le menu de l'icône **S2FR**, à côté de l'horloge, reprend l'essentiel de ces
 
 Dans cette version de travail 1.0.1, la traduction en ligne et le chargement des ressources web sont désactivés par défaut. Vous pouvez les autoriser indépendamment pendant l’installation ou dans **S2FR → Confidentialité**. Pour une exécution depuis les sources, utilisez les options de l’application. Sans traduction, la voix lit le texte original. Les fichiers de diagnostic HTML peuvent contenir le texte lu.
 
-[Notice de confidentialité](PRIVACY.txt) · [Code signing policy — préparation locale, version non signée](SIGNPATH.md)
+[Notice de confidentialité](PRIVACY.txt) · [Code signing policy — préparation, version non signée](SIGNPATH.md)
 
 ## Installation
 

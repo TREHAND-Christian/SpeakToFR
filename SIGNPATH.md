@@ -1,6 +1,6 @@
 # SpeakToFR | Préparation de la signature
 
-Branche locale `preparation-signpath`. Version de travail 1.0.1. Le code original est sous [GPL-3.0-only](LICENSE). Les exécutables locaux sont non signés. La version publique 1.0.0 ne bénéficie pas des nouveaux réglages de confidentialité.
+Branche de préparation `preparation-signpath`. Version de travail 1.0.1. Le code original est sous [GPL-3.0-only](LICENSE). Les exécutables locaux sont non signés. La version publique 1.0.0 ne bénéficie pas des nouveaux réglages de confidentialité.
 
 ## Ce qui reste à confirmer
 
@@ -31,7 +31,7 @@ Après acceptation, reprendre la mention et les liens demandés par la fondation
 
 ## GitHub Actions — configuration future
 
-Le fichier `.github/workflows/windows.yml` se lance manuellement quand il est présent sur la branche par défaut. Sans option de signature il exécute les tests et produit des fichiers de contrôle non signés. Il ne crée ni tag ni publication. Le runner Windows doit disposer d’Inno Setup 6.
+Le fichier `.github/workflows/windows.yml` compile sans signature à chaque envoi sur la branche de préparation. Il peut aussi être lancé manuellement quand il est présent sur la branche par défaut. Sans option de signature il exécute les tests et produit des fichiers de contrôle non signés. Il ne crée ni tag ni publication. Le runner Windows doit disposer d’Inno Setup 6.
 
 Après acceptation, définir le secret GitHub `SIGNPATH_API_TOKEN` avec les droits de soumission uniquement. Saisir les variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT`, `SIGNPATH_POLICY`, `SIGNPATH_APP_CONFIG` et `SIGNPATH_SETUP_CONFIG` fournies par SignPath. Protéger les modifications du workflow et les accès aux secrets. Activer `SIGNPATH_ENABLED=true` seulement après ces contrôles.
 
