@@ -23,6 +23,7 @@ from typing import Optional
 from PySide6.QtCore import QCoreApplication, Qt, QTimer, QUrl
 
 from ..core.prefs import load_prefs
+from ..core.privacy import remote_allowed
 from ..text.web_align import js_ignored_class
 
 log = logging.getLogger(__name__)
@@ -243,10 +244,16 @@ def _classes():
     from PySide6.QtCore import Signal
     from PySide6.QtGui import QDesktopServices
     from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineScript, QWebEngineSettings
+    from PySide6.QtWebEngineCore import QWebEngineUrlRequestInterceptor
     from PySide6.QtWebEngineWidgets import QWebEngineView
     from PySide6.QtWidgets import QMenu
 
     world = int(QWebEngineScript.ScriptWorldId.ApplicationWorld.value)
+
+    class _RemoteFilter(QWebEngineUrlRequestInterceptor):
+        def interceptRequest(self, info):
+            if info.requestUrl().scheme() in ("http", "https", "ws", "wss", "ftp") and not remote_allowed():
+                info.block(True)
 
     class _Page(QWebEnginePage):
         def acceptNavigationRequest(self, url, nav_type, is_main_frame):
@@ -273,6 +280,8 @@ def _classes():
         def __init__(self, parent=None):
             super().__init__(parent)
             page = _Page(self)
+            self._remote_filter = _RemoteFilter(page)
+            page.setUrlRequestInterceptor(self._remote_filter)
             self.setPage(page)
             s = page.settings()
             wa = QWebEngineSettings.WebAttribute

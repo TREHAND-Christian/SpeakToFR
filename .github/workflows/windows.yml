@@ -1,0 +1,102 @@
+name: SpeakToFR Windows
+on:
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Demander les signatures SignPath (après acceptation)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    if: inputs.sign != true || (github.ref == 'refs/heads/master' && vars.SIGNPATH_ENABLED == 'true')
+    runs-on: windows-2022
+    timeout-minutes: 160
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.8'
+          architecture: x64
+      - name: Installer et vérifier les dépendances
+        run: |
+          python -m pip install -c constraints-build.txt -r requirements.txt -r requirements-dev.txt -r requirements-packaging.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip check
+      - run: python -m pytest -q
+      - run: python -m PyInstaller --noconfirm SpeakToFR.spec
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: app
+        with:
+          name: unsigned-app
+          path: dist/SpeakToFR/SpeakToFR.exe
+          if-no-files-found: error
+          retention-days: 7
+      - name: Soumettre app à SignPath
+        if: inputs.sign == true
+        uses: SignPath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_APP_CONFIG }}
+          github-artifact-id: ${{ steps.app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-app
+      - name: Vérifier la signature Authenticode de app
+        if: inputs.sign == true
+        run: |
+          $file = 'signed-app/SpeakToFR.exe'
+          $signature = Get-AuthenticodeSignature $file
+          if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) { throw 'Signature ou horodatage invalide' }
+          if ($signature.SignerCertificate.Subject -notmatch 'SignPath Foundation') { throw 'Éditeur inattendu' }
+          if ((Get-Item $file).VersionInfo.ProductVersion -notmatch '^1\.0\.1(\.0)?$') { throw 'Version inattendue' }
+          Copy-Item $file 'dist/SpeakToFR/SpeakToFR.exe' -Force
+      - name: Assembler avec Inno Setup 6
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw 'Inno Setup 6 absent du runner' }
+          & $iscc SetupSpeakToFR.iss
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: setup
+        with:
+          name: unsigned-setup
+          path: Output/SetupSpeakToFR.exe
+          if-no-files-found: error
+          retention-days: 7
+      - name: Soumettre setup à SignPath
+        if: inputs.sign == true
+        uses: SignPath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_SETUP_CONFIG }}
+          github-artifact-id: ${{ steps.setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-setup
+      - name: Vérifier la signature Authenticode de setup
+        if: inputs.sign == true
+        run: |
+          $file = 'signed-setup/SetupSpeakToFR.exe'
+          $signature = Get-AuthenticodeSignature $file
+          if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) { throw 'Signature ou horodatage invalide' }
+          if ($signature.SignerCertificate.Subject -notmatch 'SignPath Foundation') { throw 'Éditeur inattendu' }
+          if ((Get-Item $file).VersionInfo.ProductVersion -notmatch '^1\.0\.1(\.0)?$') { throw 'Version inattendue' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.sign == true
+        with:
+          name: signed-windows-installer
+          path: signed-setup/SetupSpeakToFR.exe
+          if-no-files-found: error

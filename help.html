@@ -157,6 +157,10 @@
         color: var(--muted);
         font-size: 12px;
       }
+          h2{scroll-margin-top:16px} h2:target{color:var(--accent)}
+      .essai{border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:8px;background:var(--panel-2);padding:16px 20px;user-select:all;font-size:1.15em}
+      summary{cursor:pointer;color:var(--accent-2);font-weight:600}details{padding:12px 0;border-bottom:1px solid var(--border)}
+      @media(max-width:600px){body{padding:12px}td,th{overflow-wrap:anywhere;padding:7px}img{max-width:100%;height:auto}code{overflow-wrap:anywhere}}
     </style>
   </head>
   <body>
@@ -167,7 +171,7 @@
         avec traduction automatique.
       </div>
       <nav>
-        <a href="#demarrage">Démarrage rapide</a>
+        <a href="#demarrage">Premier essai</a>
         <a href="#barre">Barre flottante</a>
         <a href="#claude">Claude Desktop et ChatGPT</a>
         <a href="#texte">Fenêtre texte</a>
@@ -176,20 +180,18 @@
         <a href="#soucis">En cas de souci</a>
       </nav>
 
-      <h2 id="demarrage">Démarrage rapide</h2>
-      <ul>
-        <li>
-          SpeakToFR tourne en arrière-plan : son icône <strong>S2FR</strong> est à côté de l'horloge
-          (lettres vertes = actif, rouges = en pause).
-        </li>
-        <li><strong>Claude Desktop et ChatGPT</strong> : chaque nouvelle réponse est lue toute seule dès qu'elle est terminée.</li>
-        <li>
-          <strong>Autre appli</strong> : sélectionne un texte puis appuie sur
-          <span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Entrée</kbd></span>. Sans sélection, une alerte s'affiche.
-        </li>
-        <li>Un texte dans une autre langue est traduit en français avant d'être lu.</li>
-      </ul>
-
+      <h2 id="demarrage">Écouter un premier texte</h2>
+      <ol>
+        <li>Clique sur <strong>S2FR</strong> près de l’horloge Windows. Si l’icône est cachée, ouvre les icônes masquées avec le chevron.</li>
+        <li>Dans <strong>Principal</strong>, vérifie que le service est actif et que <em>Muet</em> est décoché. Choisis une voix française et clique sur <strong>Tester la voix</strong>.</li>
+        <li>Reviens ici. Sélectionne la phrase ci-dessous et appuie sur <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Entrée</kbd> en même temps.</li>
+      </ol>
+      <p class="essai">Si tu entends cette phrase, la lecture de la sélection fonctionne.</p>
+      <p>Dans <strong>S2FR → Confidentialité</strong>, active l’envoi à Google uniquement si tu souhaites traduire tes sélections et réponses. Le chargement de ressources web distantes est indépendant. Ces deux choix sont désactivés par défaut à l’installation.</p><p>Pour essayer la traduction, sélectionne ensuite <em lang="en">The workshop is open today.</em> Avec une connexion Internet, tu devrais entendre « L’atelier est ouvert aujourd’hui » ou une formulation proche.</p>
+      <details><summary>Que devient le texte sélectionné ?</summary>
+      <p>SpeakToFR copie la sélection dans le presse-papiers. La voix Windows lit le texte sur ton ordinateur. Si une traduction est nécessaire, le texte à traduire est envoyé à Google via googletrans. Évite les extraits confidentiels. Pour du français, coche <em>Ne pas retraduire un texte déjà en français</em> et laisse <em>Toujours traduire</em> décoché.</p></details>
+      <details><summary>Le test vocal fonctionne, mais le raccourci ne fait rien</summary>
+      <p>Vérifie que <em>Mettre le service en pause</em> est décoché. Essaie la phrase ci-dessus dans le Bloc-notes. Si elle fonctionne, vérifie que tu peux copier le texte de l’application d’origine avec Ctrl + C. Une image de texte ne suffit pas.</p></details>
       <h2 id="barre">La barre flottante</h2>
       <div class="shot"><img src="data:image/png;base64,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" alt="Barre flottante" /></div>
       <table>
@@ -218,6 +220,10 @@
       </p>
 
       <h2 id="claude">Claude Desktop et ChatGPT</h2>
+      <p>Ouvre l’application Windows en français. Dans un navigateur, sélectionne plutôt la réponse et utilise <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Entrée</kbd>.</p>
+      <div class="callout"><strong>Pour écouter uniquement la réponse finale</strong>
+      <p>Dans S2FR → Principal, coche <em>Lecture automatique des réponses de Claude Desktop et ChatGPT</em> et décoche <em>Lire aussi les réponses intermédiaires</em>. Pose une nouvelle question pour vérifier.</p>
+      <p>Pour réécouter une réponse, mets la fenêtre de conversation au premier plan et clique sur ▶. Si les deux applications sont ouvertes, c’est la fenêtre active qui détermine la réponse à lire.</p></div>
       <ul>
         <li>Les nouvelles réponses de Claude Desktop et de ChatGPT sont lues automatiquement si l'option <em>Lecture automatique</em> est cochée. Les deux applis sont suivies en même temps.</li>
         <li>
@@ -230,7 +236,7 @@
           appuie sur ▶ pour l'écouter.
         </li>
         <li>Les blocs de code ne sont pas lus, ni, dans ChatGPT, les sources citées et les fichiers joints.</li>
-        <li>Une réponse déjà en français n'est pas retraduite.</li>
+        <li>Par défaut, une réponse en français est lue directement.</li>
       </ul>
 
       <h2 id="texte">La fenêtre texte</h2>
@@ -317,7 +323,7 @@
         <p><code>prefs.json</code> pour les préférences, <code>speaktofr.log</code> pour le journal (utile en cas de problème).</p>
       </div>
 
-      <div class="footer">SpeakToFR - Version 1.0.0</div>
+      <div class="footer">SpeakToFR - Version 1.0.1</div>
     </div>
   </body>
 </html>

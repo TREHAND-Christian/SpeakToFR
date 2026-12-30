@@ -7,6 +7,19 @@ from codex_tts.services import translator as tr
 from codex_tts.text import html_translate
 
 
+@pytest.fixture(autouse=True)
+def enable_fake_translation(monkeypatch):
+    monkeypatch.setattr(tr, "translation_allowed", lambda: True)
+
+
+def test_offline_never_calls_google(monkeypatch, google):
+    monkeypatch.setattr(tr, "translation_allowed", lambda: False)
+    assert tr.translate_to_fr("Hello") == "Hello"
+    assert tr.translate_many(["Hello"]) == ["Hello"]
+    assert tr._request("Hello") is None
+    assert google.calls == []
+
+
 class FakeResult:
     def __init__(self, text):
         self.text = text

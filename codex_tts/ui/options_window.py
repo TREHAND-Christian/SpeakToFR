@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 
 from ..core import volume
 from ..core.paths import app_data_dir
+from ..core.privacy import network_choices, set_network_choices
 from ..core.prefs import load_prefs, save_prefs
 from ..core.state import STATE
 from .bus import BUS
@@ -241,6 +242,13 @@ class OptionsWindow(QWidget):
             ui.add(w)
         root.addWidget(ui)
 
+        privacy = _Group("Confidentialité")
+        self.chk_google = QCheckBox("Envoyer le texte à Google pour traduction")
+        self.chk_remote = QCheckBox("Charger les ressources web distantes")
+        privacy.add(self.chk_google)
+        privacy.add(self.chk_remote)
+        root.addWidget(privacy)
+
         # --- Fenetre texte
         txt = _Group("Fenêtre texte")
         self.chk_show_text = QCheckBox("Afficher la fenêtre texte")
@@ -319,6 +327,8 @@ class OptionsWindow(QWidget):
         self.chk_autostart.toggled.connect(a.set_autostart)
         self.chk_show_text.toggled.connect(a.set_show_text)
         self.chk_no_retranslate.toggled.connect(lambda v: save_prefs({"auto_detect_french": bool(v)}))
+        self.chk_google.toggled.connect(self._network_changed)
+        self.chk_remote.toggled.connect(self._network_changed)
         self.chk_force.toggled.connect(lambda v: save_prefs({"force_translate": bool(v)}))
         self.chk_debug.toggled.connect(lambda v: save_prefs({"debug_html": bool(v)}))
         self.chk_faithful.toggled.connect(lambda v: save_prefs({"text_render_faithful": bool(v)}))
@@ -339,6 +349,10 @@ class OptionsWindow(QWidget):
         self._volume_timer.start()
 
     # ---------------------------------------------------------------- etat
+    def _network_changed(self):
+        set_network_choices(self.chk_google.isChecked(), self.chk_remote.isChecked())
+        self.chk_force.setEnabled(self.chk_google.isChecked())
+
     def refresh(self) -> None:
         """Relit l'etat courant (prefs, voix, volume...) sans declencher les actions."""
         a = self._actions
@@ -347,7 +361,7 @@ class OptionsWindow(QWidget):
             self.chk_pause, self.chk_mute, self.chk_auto, self.chk_partial, self.voice_combo, self.speed_slider,
             self.volume_slider, self.chk_bar, self.chk_bar_start, self.chk_bar_dim, self.chk_selection,
             self.chk_autostart,
-            self.chk_show_text, self.chk_faithful, self.chk_no_retranslate, self.chk_force, self.chk_debug,
+            self.chk_google, self.chk_remote, self.chk_show_text, self.chk_faithful, self.chk_no_retranslate, self.chk_force, self.chk_debug,
         )
         for w in widgets:
             w.blockSignals(True)
@@ -391,6 +405,10 @@ class OptionsWindow(QWidget):
             self.chk_autostart.setChecked(a.autostart())
             self.chk_show_text.setChecked(a.show_text_window())
             self.chk_no_retranslate.setChecked(bool(prefs.get("auto_detect_french", True)))
+            google, remote = network_choices()
+            self.chk_google.setChecked(google)
+            self.chk_remote.setChecked(remote)
+            self.chk_force.setEnabled(google)
             self.chk_force.setChecked(bool(prefs.get("force_translate", False)))
             self.chk_debug.setChecked(bool(prefs.get("debug_html", False)))
             self.chk_faithful.setChecked(web_available() and bool(prefs.get("text_render_faithful", True)))

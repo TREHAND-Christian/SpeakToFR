@@ -1,6 +1,12 @@
-[Setup]
+﻿[Setup]
 AppName=SpeakToFR
-AppVersion=1.0.0
+AppVersion=1.0.1
+VersionInfoVersion=1.0.1.0
+VersionInfoProductVersion=1.0.1.0
+VersionInfoProductName=SpeakToFR
+VersionInfoCompany=SpeakToFR
+InfoBeforeFile=PRIVACY.txt
+UsePreviousTasks=no
 AppPublisher=SpeakToFR
 DefaultDirName={pf32}\SpeakToFR
 DefaultGroupName=SpeakToFR
@@ -16,6 +22,7 @@ AppMutex=SpeakToFR.Singleton
 
 [Files]
 Source: "dist\SpeakToFR\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "PRIVACY.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "help.html"; DestDir: "{app}"; Flags: ignoreversion
 
 [InstallDelete]
@@ -27,7 +34,16 @@ Name: "{group}\SpeakToFR"; Filename: "{app}\SpeakToFR.exe"
 Name: "{group}\Desinstaller SpeakToFR"; Filename: "{uninstallexe}"
 
 [Tasks]
-Name: "autorun"; Description: "Lancer SpeakToFR au demarrage de Windows"; Flags: checkedonce
+Name: "translation"; Description: "Envoyer à Google les textes à traduire"; Flags: unchecked
+Name: "remote"; Description: "Charger les images et styles depuis les sites d’origine"; Flags: unchecked
+Name: "autorun"; Description: "Lancer SpeakToFR au demarrage de Windows"; Flags: unchecked
+
+[INI]
+Filename: "{app}\privacy.ini"; Section: "privacy"; Key: "installation"; String: "{code:InstallStamp}"; Flags: uninsdeletesection
+Filename: "{app}\privacy.ini"; Section: "privacy"; Key: "translation"; String: "0"; Tasks: not translation
+Filename: "{app}\privacy.ini"; Section: "privacy"; Key: "translation"; String: "1"; Tasks: translation
+Filename: "{app}\privacy.ini"; Section: "privacy"; Key: "remote"; String: "0"; Tasks: not remote
+Filename: "{app}\privacy.ini"; Section: "privacy"; Key: "remote"; String: "1"; Tasks: remote
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "SpeakToFR"; ValueData: """{app}\SpeakToFR.exe"""; Tasks: autorun
@@ -37,16 +53,7 @@ Filename: "{app}\SpeakToFR.exe"; Description: "Demarrer SpeakToFR"; Flags: nowai
 Filename: "{app}\help.html"; Description: "Ouvrir l'aide"; Flags: postinstall shellexec skipifsilent
 
 [Code]
-function KillProcess(const FileName: string): Boolean;
-var
-  ResultCode: Integer;
+function InstallStamp(Param: String): String;
 begin
-  Result := Exec('taskkill.exe', '/F /IM "' + FileName + '" /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
-    and (ResultCode = 0);
-end;
-
-function InitializeSetup(): Boolean;
-begin
-  KillProcess('SpeakToFR.exe');
-  Result := True;
+  Result := GetDateTimeString('yyyymmddhhnnss', '-', ':');
 end;

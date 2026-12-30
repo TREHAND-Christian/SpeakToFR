@@ -7,6 +7,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from ..core.prefs import load_prefs
+from ..core.privacy import translation_allowed, remote_allowed
 from ..core.state import STATE
 from ..playback.control import stop_playback
 from ..playback.worker import start_playback_thread
@@ -215,7 +216,7 @@ def _translate(
             translated_html = space_around_inline_code_links(translated_html)
         display_html = style_pre_blocks(translated_html)
         # Optionnel : inline des styles calcules (Chromium headless) en rendu simplifie
-        if source_url and not faithful:
+        if source_url and not faithful and remote_allowed():
             try:
                 res = inline_html_with_computed_styles(source_url, display_html, remove_images=True)
                 if res.ok and res.html:
@@ -286,6 +287,7 @@ def speak_with_ui(
     write_html_debug("before_translation", html_fragment or plain_to_html(base_text))
 
     prefs = load_prefs() or {}
+    translate_text = translate_text and translation_allowed()
     auto_detect_french = bool(prefs.get("auto_detect_french", True))
     force_translate = bool(prefs.get("force_translate", False))
 

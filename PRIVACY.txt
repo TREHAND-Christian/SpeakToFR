@@ -1,0 +1,16 @@
+﻿SpeakToFR 1.0.1 — Confidentialité et choix d’installation
+
+Quittez SpeakToFR avant la mise à jour. L’installation remplace les fichiers du programme. Le lancement automatique avec Windows est facultatif.
+
+La lecture utilise les voix de Windows. Le raccourci copie votre sélection dans le presse-papiers. Le suivi des réponses de Claude et ChatGPT utilise l’interface d’accessibilité de Windows. Pour suspendre ces fonctions, mettez le service en pause depuis S2FR.
+
+Deux options réseau sont désactivées par défaut. Les choix de l’installation s’appliquent aux utilisateurs de ce PC. Chacun peut ensuite modifier ses préférences dans S2FR > Confidentialité. Les nouveaux choix prennent effet pour les prochaines requêtes. Les transmissions déjà effectuées ne sont pas annulées.
+
+• Traduction : si vous l’autorisez, les textes à traduire (sélections et réponses, y compris les passages intermédiaires activés) sont transmis à Google via googletrans. La détection de langue peut se tromper. Évitez les documents confidentiels. Les traductions sont mises en cache en mémoire. Règles de Google : https://policies.google.com/privacy?hl=fr
+
+• Ressources web : si vous l’autorisez, les sites d’origine ou leurs hébergeurs peuvent recevoir des requêtes pour les images et les styles, avec votre adresse IP et l’adresse des ressources. Leurs propres politiques s’appliquent. Un lien ouvert volontairement utilise votre navigateur.
+
+Les préférences et journaux se trouvent dans %APPDATA%\SpeakToFR. L’option de diagnostic HTML peut enregistrer le contenu lu dans le sous-dossier html. Elle est désactivée par défaut. Supprimez ces fichiers après diagnostic. La désinstallation ne supprime pas automatiquement ces données. La fenêtre texte peut aussi utiliser des fichiers temporaires pour les sélections volumineuses.
+
+Contact : https://github.com/TREHAND-Christian/SpeakToFR/issues
+Ne publiez pas de texte privé ou de journal non relu dans une demande d’aide.

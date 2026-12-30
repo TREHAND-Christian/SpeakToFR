@@ -7,6 +7,8 @@
 """
 from __future__ import annotations
 
+from ..core.privacy import translation_allowed
+
 import functools
 import logging
 import re
@@ -67,6 +69,8 @@ def clear_cache() -> None:
 # ---------------------------------------------------------------- appel Google
 def _request(text: str):
     """Une requete de traduction ; renvoie le texte traduit, ou None en cas d'echec."""
+    if not translation_allowed():
+        return None
     tr = _translator()
     if tr is None:
         return None
@@ -147,6 +151,8 @@ def translate_to_fr(text: str) -> str:
     """Retourne le texte traduit en francais (essaie toujours), sinon le texte d'origine."""
     if not text or text.strip() == "":
         return text
+    if not translation_allowed():
+        return text
     cached = _cache_get(text)
     if cached is not None:
         return cached
@@ -188,6 +194,8 @@ def translate_many(texts: list[str]) -> list[str]:
     Les morceaux sans lettres (puces, chiffres, ponctuation) ne sont pas envoyes. Chaque morceau
     est numerote "[[i]]" sur sa ligne ; si Google perd un numero, ce morceau est traduit seul.
     """
+    if not translation_allowed():
+        return list(texts)
     results = list(texts)
     todo: dict[str, list[int]] = {}  # coeur -> positions (un meme texte n'est envoye qu'une fois)
     parts = []

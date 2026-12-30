@@ -5,7 +5,7 @@ Lecture vocale en français pour Windows. SpeakToFR lit à voix haute :
 - **les réponses de Claude Desktop et de ChatGPT Desktop**, automatiquement, dès qu'elles sont terminées ;
 - **n'importe quel texte sélectionné** dans une autre appli, avec le raccourci <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Entrée</kbd>.
 
-Un texte dans une autre langue est d'abord traduit en français. Ensuite, il est lu phrase par phrase avec une voix Windows (OneCore).
+Avec votre accord, un texte dans une autre langue est traduit en français. Ensuite, il est lu phrase par phrase avec une voix Windows (OneCore).
 
 ![Barre flottante](docs/barre.png)
 
@@ -16,7 +16,7 @@ Un texte dans une autre langue est d'abord traduit en français. Ensuite, il est
 - **Sélection** : <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Entrée</kbd> copie la sélection et la lit. Si le presse-papiers contient du HTML, SpeakToFR l'utilise de préférence.
 - **Traduction** vers le français avec googletrans. Un texte déjà en français n'est pas retraduit, sauf si tu forces la traduction. Les morceaux d'une sélection HTML (liens, gras, listes…) partent ensemble, en une requête par bloc d'environ 4 500 caractères. Les traductions sont gardées en cache, donc relire un texte déjà traduit est instantané.
 - **Lecture adaptée** : les blocs de code ne sont pas lus. Les URL, chemins Windows et sigles sont préparés pour être bien prononcés.
-- **Barre flottante**, **fenêtre Options** et **fenêtre texte**, sur le modèle de l'extension VS Code [CodexAudio](https://github.com/TREHAND-Christian/CodexAudio). La fenêtre texte surligne la phrase en cours de lecture.
+- **Barre flottante**, **fenêtre Options** et **fenêtre texte**. La fenêtre texte surligne la phrase en cours de lecture.
 - **Rendu fidèle de la sélection** : la fenêtre texte affiche une sélection web comme sur la page (images, fonds, dégradés, coins arrondis, couleurs), avec le moteur Chromium de Qt WebEngine. Les cartes d'un fil d'actualités sont remises côte à côte. Les scripts de la page ne s'exécutent pas et un clic sur un lien l'ouvre dans ton navigateur. Le rendu simplifié (texte seul) reste disponible dans les Options.
 - **Volume et muet propres à SpeakToFR** : le volume général de Windows ne change pas.
 
@@ -35,7 +35,7 @@ Un texte dans une autre langue est d'abord traduit en français. Ensuite, il est
 | Service actif | ![Active](docs/barre.png) |
 | Service en pause (ici avec le son coupé) | ![En pause](docs/barre-pause-service.png) |
 
-La barre s'affiche quand Claude Desktop ou ChatGPT est au premier plan, quand du texte est sélectionné dans une autre appli, ou pendant une lecture (pour garder Pause et Stop sous la main). Quand du texte est sélectionné ailleurs, Play lit la sélection. La barre ne prend jamais le focus, donc l'appli garde sa sélection quand tu cliques sur Play. Le reste du temps, la barre est masquée (option « Masquer la barre hors de Claude Desktop et ChatGPT »). Dans VS Code, c'est la barre de CodexAudio qui prend le relais. Pour déplacer la barre, il suffit de la glisser, boutons compris. Sa position est mémorisée.
+La barre s'affiche quand Claude Desktop ou ChatGPT est au premier plan, quand du texte est sélectionné dans une autre appli, ou pendant une lecture (pour garder Pause et Stop sous la main). Quand du texte est sélectionné ailleurs, Play lit la sélection. La barre ne prend jamais le focus, donc l'appli garde sa sélection quand tu cliques sur Play. Le reste du temps, la barre est masquée (option « Masquer la barre hors de Claude Desktop et ChatGPT »). Pour déplacer la barre, il suffit de la glisser, boutons compris. Sa position est mémorisée.
 
 ## Options
 
@@ -48,6 +48,12 @@ La fenêtre s'ouvre avec la roue de la barre ou par un clic sur l'icône **S2FR*
 - **Fenêtre texte** : l'afficher, rendu fidèle à la page ou simplifié, ne pas retraduire un texte déjà en français, toujours traduire, enregistrer les fichiers HTML de debug.
 
 Le menu de l'icône **S2FR**, à côté de l'horloge, reprend l'essentiel de ces réglages : service actif, lecture auto de Claude Desktop / ChatGPT, barre flottante, démarrage avec Windows, Options, Aide et Quitter.
+
+## Confidentialité et signature
+
+Dans cette version de travail 1.0.1, la traduction en ligne et le chargement des ressources web sont désactivés par défaut. Vous pouvez les autoriser indépendamment pendant l’installation ou dans **S2FR → Confidentialité**. Pour une exécution depuis les sources, utilisez les options de l’application. Sans traduction, la voix lit le texte original. Les fichiers de diagnostic HTML peuvent contenir le texte lu.
+
+[Notice de confidentialité](PRIVACY.txt) · [Code signing policy — préparation locale, version non signée](SIGNPATH.md)
 
 ## Installation
 
@@ -82,7 +88,7 @@ Il faut aussi PyInstaller (`pip install pyinstaller`) et [Inno Setup 6](https://
 | Application (dossier) | `dist\SpeakToFR\` (`SpeakToFR.exe` + `_internal`) |
 | Installeur | `Output\SetupSpeakToFR.exe` |
 
-L'installeur installe SpeakToFR dans `Program Files (x86)\SpeakToFR`, ce qui demande les droits administrateur. Il ferme d'abord une version déjà lancée et propose le démarrage automatique avec Windows.
+L'installeur installe SpeakToFR dans `Program Files (x86)\SpeakToFR`, ce qui demande les droits administrateur. Fermez SpeakToFR avant la mise à jour. Le démarrage automatique avec Windows est facultatif.
 
 ## Données utilisateur
 
