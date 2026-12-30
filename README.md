@@ -155,3 +155,11 @@ Le paquet s'appelle encore `codex_tts`, son nom historique.
 - **ChatGPT Desktop** est lu de la même façon (« Conversation », « ChatGPT a dit : », bouton « Lire à voix haute » d'une réponse terminée). Ces libellés sont aussi en tête de `claude_desktop.py`.
 - Le raccourci <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Entrée</kbd> n'est pas configurable.
 - Le chemin du script AutoHotkey (`codex_tts/core/config.py`) pointe encore vers `C:\Program Files\CodexTTS`. Sans lui, SpeakToFR simule simplement <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+
+## Licence
+
+Copyright © 2025–2026 Christian Trehand.
+
+Le code original de SpeakToFR et ses scripts de compilation sont distribués sous la [GNU General Public License, version 3 uniquement](LICENSE) (SPDX : `GPL-3.0-only`). Vous pouvez les modifier et les redistribuer dans les conditions de cette licence. Ce programme est fourni sans garantie dans les limites prévues par la loi.
+
+Les composants tiers restent soumis à leurs licences respectives. Voir [l’inventaire des dépendances](DEPENDANCES.md).

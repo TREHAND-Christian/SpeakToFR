@@ -1,12 +1,12 @@
 # SpeakToFR | Préparation de la signature
 
-Branche locale `preparation-signpath`. Version de travail 1.0.1. Aucune licence nouvelle n’a été appliquée. Les exécutables locaux sont non signés. La version publique 1.0.0 ne bénéficie pas des nouveaux réglages de confidentialité.
+Branche locale `preparation-signpath`. Version de travail 1.0.1. Le code original est sous [GPL-3.0-only](LICENSE). Les exécutables locaux sont non signés. La version publique 1.0.0 ne bénéficie pas des nouveaux réglages de confidentialité.
 
 ## Ce qui reste à confirmer
 
-1. Vérifier la provenance du code et les droits des contributeurs avant toute décision de licence. GPL-3.0-only est uniquement le choix envisagé. Vérifier aussi les icônes, les bibliothèques, les modules Qt et les fichiers redistribués. Les métadonnées des dépendances Python ne constituent pas une vérification des droits sur le paquet final.
+1. Vérifier les icônes, les bibliothèques, les modules Qt et les fichiers redistribués. Les métadonnées des dépendances Python ne constituent pas une vérification des droits sur le paquet final.
 2. Tester l’installation, la mise à jour et la désinstallation dans une machine Windows de test, notamment avec un compte standard. Vérifier le refus des deux options réseau, chaque autorisation séparée, les langues, la lecture, les préférences et la réinstallation. Vérifier la présence de la notice et des licences tierces requises avant diffusion.
-3. Après autorisation, ajouter la licence retenue et les mentions tierces, publier les sources correspondantes, faire valider les personnes responsables et activer l’authentification multifacteur. Relire les [conditions de la fondation](https://signpath.org/terms) puis déposer la [candidature](https://signpath.org/apply). La fondation décide de l’admission.
+3. Après autorisation, compléter les mentions tierces, publier les sources correspondantes, faire valider les personnes responsables et activer l’authentification multifacteur. Relire les [conditions de la fondation](https://signpath.org/terms) puis déposer la [candidature](https://signpath.org/apply). La fondation décide de l’admission.
 4. Si le projet est accepté, faire valider les règles de signature ci-dessous, les publier sur les pages du projet et de téléchargement, puis configurer le connecteur SignPath pour GitHub Actions. Aucun secret ne doit être écrit dans le dépôt.
 
 ## Compilation de vérification

@@ -21,6 +21,7 @@ CloseApplicationsFilter=SpeakToFR.exe
 AppMutex=SpeakToFR.Singleton
 
 [Files]
+Source: "LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "dist\SpeakToFR\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "PRIVACY.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "help.html"; DestDir: "{app}"; Flags: ignoreversion
