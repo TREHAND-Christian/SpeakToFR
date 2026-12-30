@@ -71,7 +71,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($file in 'dist/SpeakToFR/SpeakToFR.exe', 'Output/SetupSpeakToFR.exe') {
             $info = (Get-Item $file).VersionInfo
-            if ($info.ProductName -ne 'SpeakToFR' -or $info.ProductVersion.Trim() -ne '1.0.1.0') { throw "Métadonnées incorrectes : $file" }
+            if ($info.ProductName.Trim() -ne 'SpeakToFR' -or $info.ProductVersion.Trim() -ne '1.0.1.0') { throw "Métadonnées incorrectes : $file" }
             Get-FileHash $file | Format-List
           }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
